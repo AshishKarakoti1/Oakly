@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 import MainLayout from "../layouts/MainLayout";
 
 import Home from "../pages/Home";
+import Catalogue from "../pages/Catalogue";
 import PlaceholderPage from "../pages/PlaceholderPage";
 import NotFound from "../pages/NotFound";
 
@@ -16,15 +17,9 @@ const AppRoutes = () => {
 
         {/* Shop */}
 
-        <Route
-          path="shop"
-          element={<PlaceholderPage title="Shop" />}
-        />
+        <Route path="shop" element={<Catalogue />} />
 
-        <Route
-          path="shop/:category"
-          element={<PlaceholderPage title="Category" />}
-        />
+        <Route path="shop/:category" element={<Catalogue />} />
 
         {/* Products */}
 
@@ -47,44 +42,24 @@ const AppRoutes = () => {
 
         {/* General */}
 
-        <Route
-          path="about"
-          element={<PlaceholderPage title="About" />}
-        />
+        <Route path="about" element={<PlaceholderPage title="About" />} />
 
-        <Route
-          path="search"
-          element={<PlaceholderPage title="Search" />}
-        />
+        <Route path="search" element={<Catalogue searchPage />} />
 
         {/* Shopping */}
 
-        <Route
-          path="wishlist"
-          element={<PlaceholderPage title="Wishlist" />}
-        />
+        <Route path="wishlist" element={<PlaceholderPage title="Wishlist" />} />
 
         <Route
           path="cart"
           element={<PlaceholderPage title="Shopping Cart" />}
         />
 
-        <Route
-          path="checkout"
-          element={<PlaceholderPage title="Checkout" />}
-        />
-
         {/* Authentication */}
 
-        <Route
-          path="login"
-          element={<PlaceholderPage title="Login" />}
-        />
+        <Route path="login" element={<PlaceholderPage title="Login" />} />
 
-        <Route
-          path="register"
-          element={<PlaceholderPage title="Register" />}
-        />
+        <Route path="register" element={<PlaceholderPage title="Register" />} />
 
         {/* Account */}
 

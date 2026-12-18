@@ -148,7 +148,7 @@ const Header = () => {
         {/* Shopping actions and mobile trigger */}
 
         <div className="flex items-center" onMouseEnter={closeMenu}>
-          <NavActions />
+          <NavActions onSearch={closeMenu} />
 
           <button
             type="button"

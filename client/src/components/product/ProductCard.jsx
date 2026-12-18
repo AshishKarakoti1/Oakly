@@ -6,12 +6,35 @@ import ColorSwatches from "./ColorSwatches";
 
 import { formatPrice } from "../../utils/formatPrice";
 
-const ProductCard = ({ product }) => {
-  const [selectedIndex, setSelectedIndex] = useState(0);
+const ProductCard = ({ product, initialVariantId }) => {
+  const { variants } = product;
 
-  const selectedVariant = product.variants[selectedIndex];
+  const defaultVariant =
+    variants.find((variant) => variant.id === initialVariantId) ??
+    variants.find((variant) => variant.stock > 0) ??
+    variants[0];
 
-  const productPath = `/products/${product.slug}`;
+  const [selectedVariantId, setSelectedVariantId] = useState(
+    defaultVariant?.id
+  );
+
+  const selectedVariant =
+    variants.find((variant) => variant.id === selectedVariantId) ??
+    defaultVariant;
+
+  const isSoldOut = variants.every(
+    (variant) => variant.stock === 0
+  );
+
+  if (!selectedVariant) {
+    return null;
+  }
+
+  const isFinishSoldOut = selectedVariant.stock === 0;
+
+  const productPath = `/products/${product.slug}?variant=${encodeURIComponent(
+    selectedVariant.id
+  )}`;
 
   return (
     <article className="min-w-0">
@@ -21,7 +44,7 @@ const ProductCard = ({ product }) => {
       >
         {/* Product Image */}
 
-        <div className="overflow-hidden bg-limestone">
+        <div className="relative overflow-hidden bg-limestone">
           <StoreImage
             src={selectedVariant.image}
             alt={`${product.name} in ${selectedVariant.name}`}
@@ -29,6 +52,14 @@ const ProductCard = ({ product }) => {
             variant="light"
             className="aspect-4/5 w-full transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
+
+          {/* Product Availability */}
+
+          {isSoldOut && (
+            <span className="type-utility absolute top-3 left-3 bg-ivory px-2 py-1 text-ink md:top-4 md:left-4">
+              Sold Out
+            </span>
+          )}
         </div>
 
         {/* Product Information */}
@@ -46,8 +77,15 @@ const ProductCard = ({ product }) => {
 
           {/* Selected Finish */}
 
-          <p className="mt-1 text-sm text-graphite">
+          <p
+            aria-live="polite"
+            className="mt-1 text-sm text-graphite"
+          >
             {selectedVariant.name}
+
+            {isFinishSoldOut && !isSoldOut && (
+              <span> — Sold out</span>
+            )}
           </p>
         </div>
       </Link>
@@ -56,9 +94,10 @@ const ProductCard = ({ product }) => {
 
       <div className="-ml-1 mt-2">
         <ColorSwatches
-          variants={product.variants}
-          selectedIndex={selectedIndex}
-          onSelect={setSelectedIndex}
+          variants={variants}
+          productName={product.name}
+          selectedVariantId={selectedVariant.id}
+          onSelect={setSelectedVariantId}
         />
       </div>
     </article>
