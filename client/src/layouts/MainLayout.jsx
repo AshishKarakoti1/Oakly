@@ -1,16 +1,37 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
+
+import AnnouncementBar from "../components/layout/header/AnnouncementBar";
+import Header from "../components/layout/header/Header";
+import Footer from "../components/layout/footer/Footer";
 
 const MainLayout = () => {
-  return (
-    <>
-      {/* Navbar will be implemented later */}
+  const location = useLocation();
 
-      <main className="min-h-screen">
+  return (
+    <div className="flex min-h-dvh flex-col">
+      {/* Accessibility skip link */}
+
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-ink focus:px-6 focus:py-3 focus:text-ivory"
+      >
+        Skip to main content
+      </a>
+
+      <AnnouncementBar />
+
+      <Header key={location.key} />
+
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1"
+      >
         <Outlet />
       </main>
 
-      {/* Footer will be implemented later */}
-    </>
+      <Footer />
+    </div>
   );
 };
 
