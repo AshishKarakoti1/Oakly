@@ -190,3 +190,15 @@
     line-height: 1.4;
   }
 }
+
+/* ========================================
+   SCROLLBAR UTILITIES
+======================================== */
+
+@utility scrollbar-hide {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
