@@ -1,5 +1,5 @@
+// Existing IDs identify the original configurations. Prices are in INR.
 export const products = [
-  // Forma Sofa
   {
     id: "prd-001",
     name: "Forma Sofa",
@@ -24,7 +24,8 @@ export const products = [
         color: "#D8CEBC",
         colorFamily: "beige",
         image: null,
-        stock: 8
+        stock: 8,
+        upholstery: "Woven Fabric"
       },
       {
         id: "forma-sofa-olive",
@@ -32,7 +33,8 @@ export const products = [
         color: "#777A58",
         colorFamily: "green",
         image: null,
-        stock: 5
+        stock: 5,
+        upholstery: "Woven Fabric"
       },
       {
         id: "forma-sofa-rust",
@@ -40,7 +42,8 @@ export const products = [
         color: "#A45135",
         colorFamily: "orange",
         image: null,
-        stock: 3
+        stock: 3,
+        upholstery: "Woven Fabric"
       },
       {
         id: "forma-sofa-charcoal",
@@ -48,12 +51,51 @@ export const products = [
         color: "#484744",
         colorFamily: "grey",
         image: null,
-        stock: 6
+        stock: 6,
+        upholstery: "Woven Fabric"
+      },
+      {
+        id: "forma-sofa-oatmeal-velvet",
+        name: "Oatmeal",
+        color: "#D8CEBC",
+        colorFamily: "beige",
+        image: null,
+        stock: 6,
+        upholstery: "Velvet",
+        price: 61999
+      },
+      {
+        id: "forma-sofa-olive-velvet",
+        name: "Olive",
+        color: "#777A58",
+        colorFamily: "green",
+        image: null,
+        stock: 2,
+        upholstery: "Velvet",
+        price: 61999
+      },
+      {
+        id: "forma-sofa-rust-velvet",
+        name: "Rust",
+        color: "#A45135",
+        colorFamily: "orange",
+        image: null,
+        stock: 0,
+        upholstery: "Velvet",
+        price: 61999
+      },
+      {
+        id: "forma-sofa-charcoal-velvet",
+        name: "Charcoal",
+        color: "#484744",
+        colorFamily: "grey",
+        image: null,
+        stock: 4,
+        upholstery: "Velvet",
+        price: 61999
       }
     ]
   },
-
-  // Haven Bed
   {
     id: "prd-002",
     name: "Haven Bed",
@@ -77,7 +119,8 @@ export const products = [
         color: "#C6A477",
         colorFamily: "brown",
         image: null,
-        stock: 12
+        stock: 12,
+        size: "Queen"
       },
       {
         id: "haven-bed-walnut",
@@ -85,7 +128,8 @@ export const products = [
         color: "#765039",
         colorFamily: "brown",
         image: null,
-        stock: 7
+        stock: 7,
+        size: "Queen"
       },
       {
         id: "haven-bed-black-oak",
@@ -93,12 +137,56 @@ export const products = [
         color: "#302D2A",
         colorFamily: "black",
         image: null,
-        stock: 4
+        stock: 4,
+        size: "Queen"
+      },
+      {
+        id: "haven-bed-natural-oak-king",
+        name: "Natural Oak",
+        color: "#C6A477",
+        colorFamily: "brown",
+        image: null,
+        stock: 5,
+        size: "King",
+        price: 44999,
+        dimensions: {
+          width: 195,
+          depth: 212,
+          height: 85
+        }
+      },
+      {
+        id: "haven-bed-walnut-king",
+        name: "Walnut",
+        color: "#765039",
+        colorFamily: "brown",
+        image: null,
+        stock: 3,
+        size: "King",
+        price: 44999,
+        dimensions: {
+          width: 195,
+          depth: 212,
+          height: 85
+        }
+      },
+      {
+        id: "haven-bed-black-oak-king",
+        name: "Black Oak",
+        color: "#302D2A",
+        colorFamily: "black",
+        image: null,
+        stock: 0,
+        size: "King",
+        price: 44999,
+        dimensions: {
+          width: 195,
+          depth: 212,
+          height: 85
+        }
       }
     ]
   },
-
-  // Arc Lounge Chair
   {
     id: "prd-003",
     name: "Arc Lounge Chair",
@@ -145,8 +233,6 @@ export const products = [
       }
     ]
   },
-
-  // Linea Coffee Table
   {
     id: "prd-004",
     name: "Linea Coffee Table",
@@ -182,8 +268,6 @@ export const products = [
       }
     ]
   },
-
-  // Nook Loveseat
   {
     id: "prd-005",
     name: "Nook Loveseat",
@@ -221,8 +305,6 @@ export const products = [
       }
     ]
   },
-
-  // Vale Apartment Sofa
   {
     id: "prd-006",
     name: "Vale Apartment Sofa",
@@ -267,8 +349,6 @@ export const products = [
       }
     ]
   },
-
-  // Reed Sofa
   {
     id: "prd-007",
     name: "Reed Sofa",
@@ -305,8 +385,6 @@ export const products = [
       }
     ]
   },
-
-  // Cove Chaise Sofa
   {
     id: "prd-008",
     name: "Cove Chaise Sofa",
@@ -351,8 +429,6 @@ export const products = [
       }
     ]
   },
-
-  // Dune Corner Sectional
   {
     id: "prd-009",
     name: "Dune Corner Sectional",
@@ -389,8 +465,6 @@ export const products = [
       }
     ]
   },
-
-  // Yara Dining Chair
   {
     id: "prd-010",
     name: "Yara Dining Chair",
@@ -434,8 +508,6 @@ export const products = [
       }
     ]
   },
-
-  // Mira Dining Chair
   {
     id: "prd-011",
     name: "Mira Dining Chair",
@@ -472,8 +544,6 @@ export const products = [
       }
     ]
   },
-
-  // Axis Office Chair
   {
     id: "prd-012",
     name: "Axis Office Chair",
@@ -510,8 +580,6 @@ export const products = [
       }
     ]
   },
-
-  // Loom Accent Chair
   {
     id: "prd-013",
     name: "Loom Accent Chair",
@@ -549,8 +617,6 @@ export const products = [
       }
     ]
   },
-
-  // Sera Reading Chair
   {
     id: "prd-014",
     name: "Sera Reading Chair",
@@ -596,8 +662,6 @@ export const products = [
       }
     ]
   },
-
-  // Gather Dining Table
   {
     id: "prd-015",
     name: "Gather Dining Table",
@@ -605,7 +669,7 @@ export const products = [
     category: "tables",
     subcategory: "dining-tables",
     price: 45999,
-    description: "A six-seat dining table with rounded corners and inset legs for extra knee room.",
+    description: "A dining table with rounded corners and inset legs for extra knee room.",
     materials: [
       "wood"
     ],
@@ -621,7 +685,8 @@ export const products = [
         color: "#765039",
         colorFamily: "brown",
         image: null,
-        stock: 6
+        stock: 6,
+        capacity: 6
       },
       {
         id: "gather-dining-table-natural-oak",
@@ -629,12 +694,41 @@ export const products = [
         color: "#C6A477",
         colorFamily: "brown",
         image: null,
-        stock: 11
+        stock: 11,
+        capacity: 6
+      },
+      {
+        id: "gather-dining-table-walnut-4-seater",
+        name: "Walnut",
+        color: "#765039",
+        colorFamily: "brown",
+        image: null,
+        stock: 8,
+        capacity: 4,
+        price: 38999,
+        dimensions: {
+          width: 130,
+          depth: 85,
+          height: 75
+        }
+      },
+      {
+        id: "gather-dining-table-natural-oak-4-seater",
+        name: "Natural Oak",
+        color: "#C6A477",
+        colorFamily: "brown",
+        image: null,
+        stock: 5,
+        capacity: 4,
+        price: 38999,
+        dimensions: {
+          width: 130,
+          depth: 85,
+          height: 75
+        }
       }
     ]
   },
-
-  // Orbit Dining Table
   {
     id: "prd-016",
     name: "Orbit Dining Table",
@@ -642,7 +736,7 @@ export const products = [
     category: "tables",
     subcategory: "dining-tables",
     price: 29999,
-    description: "A round 110 cm top rests on a central pedestal with space for four chairs.",
+    description: "A round top rests on a central pedestal.",
     materials: [
       "wood"
     ],
@@ -658,7 +752,8 @@ export const products = [
         color: "#C6A477",
         colorFamily: "brown",
         image: null,
-        stock: 13
+        stock: 13,
+        capacity: 4
       },
       {
         id: "orbit-dining-table-black-oak",
@@ -666,12 +761,41 @@ export const products = [
         color: "#302D2A",
         colorFamily: "black",
         image: null,
-        stock: 5
+        stock: 5,
+        capacity: 4
+      },
+      {
+        id: "orbit-dining-table-natural-oak-6-seater",
+        name: "Natural Oak",
+        color: "#C6A477",
+        colorFamily: "brown",
+        image: null,
+        stock: 4,
+        capacity: 6,
+        price: 36999,
+        dimensions: {
+          width: 140,
+          depth: 140,
+          height: 75
+        }
+      },
+      {
+        id: "orbit-dining-table-black-oak-6-seater",
+        name: "Black Oak",
+        color: "#302D2A",
+        colorFamily: "black",
+        image: null,
+        stock: 2,
+        capacity: 6,
+        price: 36999,
+        dimensions: {
+          width: 140,
+          depth: 140,
+          height: 75
+        }
       }
     ]
   },
-
-  // Pico Side Table
   {
     id: "prd-017",
     name: "Pico Side Table",
@@ -716,8 +840,6 @@ export const products = [
       }
     ]
   },
-
-  // Field Writing Desk
   {
     id: "prd-018",
     name: "Field Writing Desk",
@@ -754,8 +876,6 @@ export const products = [
       }
     ]
   },
-
-  // Studio Desk
   {
     id: "prd-019",
     name: "Studio Desk",
@@ -792,8 +912,6 @@ export const products = [
       }
     ]
   },
-
-  // Alba Upholstered Bed
   {
     id: "prd-020",
     name: "Alba Upholstered Bed",
@@ -801,7 +919,7 @@ export const products = [
     category: "beds",
     subcategory: "upholstered-beds",
     price: 46999,
-    description: "A padded queen-size headboard with rounded edges supports upright reading.",
+    description: "A padded headboard with rounded edges supports upright reading.",
     materials: [
       "fabric",
       "wood"
@@ -818,7 +936,8 @@ export const products = [
         color: "#D8CEBC",
         colorFamily: "beige",
         image: null,
-        stock: 2
+        stock: 2,
+        size: "Queen"
       },
       {
         id: "alba-upholstered-bed-charcoal",
@@ -826,12 +945,41 @@ export const products = [
         color: "#484744",
         colorFamily: "grey",
         image: null,
-        stock: 7
+        stock: 7,
+        size: "Queen"
+      },
+      {
+        id: "alba-upholstered-bed-oatmeal-king",
+        name: "Oatmeal",
+        color: "#D8CEBC",
+        colorFamily: "beige",
+        image: null,
+        stock: 4,
+        size: "King",
+        price: 53999,
+        dimensions: {
+          width: 198,
+          depth: 218,
+          height: 108
+        }
+      },
+      {
+        id: "alba-upholstered-bed-charcoal-king",
+        name: "Charcoal",
+        color: "#484744",
+        colorFamily: "grey",
+        image: null,
+        stock: 1,
+        size: "King",
+        price: 53999,
+        dimensions: {
+          width: 198,
+          depth: 218,
+          height: 108
+        }
       }
     ]
   },
-
-  // Tuck Storage Bed
   {
     id: "prd-021",
     name: "Tuck Storage Bed",
@@ -839,7 +987,7 @@ export const products = [
     category: "beds",
     subcategory: "storage-beds",
     price: 52999,
-    description: "A lift-up queen platform opens to a full-width compartment for extra bedding.",
+    description: "A lift-up platform opens to a full-width compartment for extra bedding.",
     materials: [
       "wood",
       "metal"
@@ -856,7 +1004,8 @@ export const products = [
         color: "#765039",
         colorFamily: "brown",
         image: null,
-        stock: 9
+        stock: 9,
+        size: "Queen"
       },
       {
         id: "tuck-storage-bed-natural-oak",
@@ -864,12 +1013,41 @@ export const products = [
         color: "#C6A477",
         colorFamily: "brown",
         image: null,
-        stock: 1
+        stock: 1,
+        size: "Queen"
+      },
+      {
+        id: "tuck-storage-bed-walnut-king",
+        name: "Walnut",
+        color: "#765039",
+        colorFamily: "brown",
+        image: null,
+        stock: 3,
+        size: "King",
+        price: 60999,
+        dimensions: {
+          width: 194,
+          depth: 211,
+          height: 96
+        }
+      },
+      {
+        id: "tuck-storage-bed-natural-oak-king",
+        name: "Natural Oak",
+        color: "#C6A477",
+        colorFamily: "brown",
+        image: null,
+        stock: 0,
+        size: "King",
+        price: 60999,
+        dimensions: {
+          width: 194,
+          depth: 211,
+          height: 96
+        }
       }
     ]
   },
-
-  // Kora Platform Bed
   {
     id: "prd-022",
     name: "Kora Platform Bed",
@@ -877,7 +1055,7 @@ export const products = [
     category: "beds",
     subcategory: "platform-beds",
     price: 34999,
-    description: "A low king-size frame with recessed legs leaves the timber edge in view.",
+    description: "A low platform frame with recessed legs leaves the timber edge in view.",
     materials: [
       "wood"
     ],
@@ -893,7 +1071,8 @@ export const products = [
         color: "#302D2A",
         colorFamily: "black",
         image: null,
-        stock: 3
+        stock: 3,
+        size: "King"
       },
       {
         id: "kora-platform-bed-natural-oak",
@@ -901,12 +1080,41 @@ export const products = [
         color: "#C6A477",
         colorFamily: "brown",
         image: null,
-        stock: 8
+        stock: 8,
+        size: "King"
+      },
+      {
+        id: "kora-platform-bed-black-oak-queen",
+        name: "Black Oak",
+        color: "#302D2A",
+        colorFamily: "black",
+        image: null,
+        stock: 6,
+        size: "Queen",
+        price: 29999,
+        dimensions: {
+          width: 163,
+          depth: 211,
+          height: 32
+        }
+      },
+      {
+        id: "kora-platform-bed-natural-oak-queen",
+        name: "Natural Oak",
+        color: "#C6A477",
+        colorFamily: "brown",
+        image: null,
+        stock: 3,
+        size: "Queen",
+        price: 29999,
+        dimensions: {
+          width: 163,
+          depth: 211,
+          height: 32
+        }
       }
     ]
   },
-
-  // Ladder Shelf
   {
     id: "prd-023",
     name: "Ladder Shelf",
@@ -944,8 +1152,6 @@ export const products = [
       }
     ]
   },
-
-  // Grid Bookcase
   {
     id: "prd-024",
     name: "Grid Bookcase",
@@ -982,8 +1188,6 @@ export const products = [
       }
     ]
   },
-
-  // Slat Sideboard
   {
     id: "prd-025",
     name: "Slat Sideboard",
@@ -1020,8 +1224,6 @@ export const products = [
       }
     ]
   },
-
-  // Folio Cabinet
   {
     id: "prd-026",
     name: "Folio Cabinet",
@@ -1059,8 +1261,6 @@ export const products = [
       }
     ]
   },
-
-  // Dot Bedside Table
   {
     id: "prd-027",
     name: "Dot Bedside Table",
@@ -1104,8 +1304,6 @@ export const products = [
       }
     ]
   },
-
-  // Halo Floor Lamp
   {
     id: "prd-028",
     name: "Halo Floor Lamp",
@@ -1143,8 +1341,6 @@ export const products = [
       }
     ]
   },
-
-  // Bend Task Lamp
   {
     id: "prd-029",
     name: "Bend Task Lamp",
@@ -1189,8 +1385,6 @@ export const products = [
       }
     ]
   },
-
-  // Pebble Table Lamp
   {
     id: "prd-030",
     name: "Pebble Table Lamp",
@@ -1228,8 +1422,6 @@ export const products = [
       }
     ]
   },
-
-  // Bell Pendant Light
   {
     id: "prd-031",
     name: "Bell Pendant Light",
@@ -1265,8 +1457,6 @@ export const products = [
       }
     ]
   },
-
-  // Drift Wool Rug
   {
     id: "prd-032",
     name: "Drift Wool Rug",
@@ -1274,7 +1464,7 @@ export const products = [
     category: "accessories",
     subcategory: "rugs",
     price: 14999,
-    description: "A flatwoven 160 by 230 cm wool rug with a subtle tonal border.",
+    description: "A flatwoven wool rug with a subtle tonal border.",
     materials: [
       "wool"
     ],
@@ -1291,7 +1481,8 @@ export const products = [
         color: "#D9C9AF",
         colorFamily: "beige",
         image: null,
-        stock: 8
+        stock: 8,
+        size: "160 × 230 cm"
       },
       {
         id: "drift-wool-rug-charcoal",
@@ -1299,12 +1490,41 @@ export const products = [
         color: "#484744",
         colorFamily: "grey",
         image: null,
-        stock: 13
+        stock: 13,
+        size: "160 × 230 cm"
+      },
+      {
+        id: "drift-wool-rug-sand-200x300",
+        name: "Sand",
+        color: "#D9C9AF",
+        colorFamily: "beige",
+        image: null,
+        stock: 3,
+        size: "200 × 300 cm",
+        price: 21999,
+        dimensions: {
+          width: 200,
+          depth: 300,
+          height: 0.8
+        }
+      },
+      {
+        id: "drift-wool-rug-charcoal-200x300",
+        name: "Charcoal",
+        color: "#484744",
+        colorFamily: "grey",
+        image: null,
+        stock: 7,
+        size: "200 × 300 cm",
+        price: 21999,
+        dimensions: {
+          width: 200,
+          depth: 300,
+          height: 0.8
+        }
       }
     ]
   },
-
-  // Tide Runner
   {
     id: "prd-033",
     name: "Tide Runner",
@@ -1329,7 +1549,8 @@ export const products = [
         color: "#A45135",
         colorFamily: "orange",
         image: null,
-        stock: 2
+        stock: 2,
+        size: "70 × 200 cm"
       },
       {
         id: "tide-runner-olive",
@@ -1337,12 +1558,41 @@ export const products = [
         color: "#777A58",
         colorFamily: "green",
         image: null,
-        stock: 0
+        stock: 0,
+        size: "70 × 200 cm"
+      },
+      {
+        id: "tide-runner-rust-80x300",
+        name: "Rust",
+        color: "#A45135",
+        colorFamily: "orange",
+        image: null,
+        stock: 2,
+        size: "80 × 300 cm",
+        price: 7499,
+        dimensions: {
+          width: 80,
+          depth: 300,
+          height: 0.5
+        }
+      },
+      {
+        id: "tide-runner-olive-80x300",
+        name: "Olive",
+        color: "#777A58",
+        colorFamily: "green",
+        image: null,
+        stock: 4,
+        size: "80 × 300 cm",
+        price: 7499,
+        dimensions: {
+          width: 80,
+          depth: 300,
+          height: 0.5
+        }
       }
     ]
   },
-
-  // Frame Wall Mirror
   {
     id: "prd-034",
     name: "Frame Wall Mirror",
@@ -1380,8 +1630,6 @@ export const products = [
       }
     ]
   },
-
-  // Fold Cushion
   {
     id: "prd-035",
     name: "Fold Cushion",
@@ -1426,8 +1674,6 @@ export const products = [
       }
     ]
   },
-
-  // Rill Vase
   {
     id: "prd-036",
     name: "Rill Vase",

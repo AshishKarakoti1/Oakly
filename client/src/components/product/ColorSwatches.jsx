@@ -3,12 +3,13 @@ const ColorSwatches = ({
   selectedVariantId,
   onSelect,
   productName,
+  large = false,
 }) => {
   return (
     <div
       role="group"
       aria-label={`${productName} finishes`}
-      className="flex flex-wrap items-center gap-1"
+      className={`flex flex-wrap items-center ${large ? "gap-2" : "gap-1"}`}
     >
       {variants.map((variant) => {
         const isSelected = selectedVariantId === variant.id;
@@ -26,10 +27,12 @@ const ColorSwatches = ({
             aria-label={label}
             aria-pressed={isSelected}
             onClick={() => onSelect(variant.id)}
-            className="flex size-7 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className={`flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-ink ${
+              large ? "size-11 focus-visible:-outline-offset-2" : "size-7 focus-visible:outline-offset-2"
+            }`}
           >
             <span
-              className={`relative flex size-5 items-center justify-center rounded-full border transition-colors duration-200 motion-reduce:transition-none ${
+              className={`relative flex ${large ? "size-full" : "size-5"} items-center justify-center rounded-full border transition-colors duration-200 motion-reduce:transition-none ${
                 isSelected
                   ? "border-ink"
                   : "border-transparent hover:border-graphite"
@@ -38,7 +41,7 @@ const ColorSwatches = ({
               {/* Finish colour */}
 
               <span
-                className="size-3.5 rounded-full"
+                className={`rounded-full ${large ? "size-8" : "size-3.5"}`}
                 style={{ backgroundColor: variant.color }}
               />
 
@@ -47,7 +50,7 @@ const ColorSwatches = ({
               {isOutOfStock && (
                 <span
                   aria-hidden="true"
-                  className="absolute h-px w-4 -rotate-45 bg-ink ring-1 ring-ivory"
+                  className={`absolute h-px -rotate-45 bg-ink ring-1 ring-ivory ${large ? "w-9" : "w-4"}`}
                 />
               )}
             </span>

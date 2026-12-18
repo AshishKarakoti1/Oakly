@@ -1,3 +1,4 @@
+import { getFinishOptions, getPriceRange } from "../../services/products.js";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -7,7 +8,10 @@ import ColorSwatches from "./ColorSwatches";
 import { formatPrice } from "../../utils/formatPrice";
 
 const ProductCard = ({ product, initialVariantId }) => {
-  const { variants } = product;
+  const variants = getFinishOptions(product, initialVariantId);
+  const { startingPrice, hasPriceRange } = product.startingPrice == null
+    ? getPriceRange(product)
+    : product;
 
   const defaultVariant =
     variants.find((variant) => variant.id === initialVariantId) ??
@@ -71,7 +75,7 @@ const ProductCard = ({ product, initialVariantId }) => {
             </h3>
 
             <p className="shrink-0 text-sm md:text-base">
-              {formatPrice(product.price)}
+              {hasPriceRange && "From "}{formatPrice(startingPrice)}
             </p>
           </div>
 

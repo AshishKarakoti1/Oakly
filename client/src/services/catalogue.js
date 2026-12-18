@@ -1,10 +1,12 @@
 import { products } from "../data/products.js";
 
+import { getPriceRange, getVariantPrice, describeVariant } from "./products.js";
+
 const sorters = {
   newest: (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
   bestsellers: (a, b) => Number(b.isBestseller) - Number(a.isBestseller),
-  "price-asc": (a, b) => a.price - b.price,
-  "price-desc": (a, b) => b.price - a.price,
+  "price-asc": (a, b) => a.startingPrice - b.startingPrice,
+  "price-desc": (a, b) => b.startingPrice - a.startingPrice,
 };
 
 function readPrice(value, fallback) {
@@ -38,7 +40,6 @@ export function getCatalogue({ category, subcategory, filters }) {
   for (const product of products) {
     if (category && product.category !== category) continue;
     if (subcategory && product.subcategory !== subcategory) continue;
-    if (product.price < minPrice || product.price > maxPrice) continue;
     if (materials.length && !product.materials.some((m) => materials.includes(m))) {
       continue;
     }
@@ -47,20 +48,27 @@ export function getCatalogue({ category, subcategory, filters }) {
       .join(" ").toLowerCase().replaceAll("-", " ");
     const finishTerms = terms.filter((term) => !text.includes(term));
 
-    // Search, colour and stock must all match the same finish.
+    // Search, colour and stock must all match the same configuration.
     const matches = product.variants.filter(
       (variant) =>
+        getVariantPrice(product, variant) >= minPrice &&
+        getVariantPrice(product, variant) <= maxPrice &&
         (!colors.length || colors.includes(variant.colorFamily)) &&
         (!inStock || variant.stock > 0) &&
         finishTerms.every((term) =>
-          [variant.name, variant.colorFamily].join(' ').toLowerCase().includes(term)
+          [describeVariant(variant), variant.colorFamily].join(' ').toLowerCase().includes(term)
         )
     );
 
     if (!matches.length) continue;
 
     const selected = matches.find((variant) => variant.stock > 0) ?? matches[0];
-    results.push({ ...product, initialVariantId: selected.id });
+    results.push({
+      ...product,
+      ...getPriceRange(product, matches),
+      matchingVariantIds: matches.map((variant) => variant.id),
+      initialVariantId: selected.id,
+    });
   }
 
   if (Object.hasOwn(sorters, sort)) {

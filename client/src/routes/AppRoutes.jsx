@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 
 import MainLayout from "../layouts/MainLayout";
 
+import ProductDetails from "../pages/ProductDetails";
 import Home from "../pages/Home";
 import Catalogue from "../pages/Catalogue";
 import PlaceholderPage from "../pages/PlaceholderPage";
@@ -25,7 +26,7 @@ const AppRoutes = () => {
 
         <Route
           path="products/:slug"
-          element={<PlaceholderPage title="Product Details" />}
+          element={<ProductDetails />}
         />
 
         {/* Collections */}

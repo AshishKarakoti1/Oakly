@@ -1,3 +1,4 @@
+import { describeVariant, getVariantPrice } from "../../services/products.js";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { PiX } from "react-icons/pi";
@@ -103,10 +104,10 @@ export default function SearchOverlay({ onClose }) {
                       {product.name}
                     </p>
                     <p className="text-sm text-graphite">
-                      {finish.name}
+                      {describeVariant(finish)}
                       {!finish.stock && " · Sold out"}
                     </p>
-                    <p className="text-sm">{formatPrice(product.price)}</p>
+                    <p className="text-sm">{formatPrice(getVariantPrice(product, finish))}</p>
                   </div>
                 </Link>
               );
