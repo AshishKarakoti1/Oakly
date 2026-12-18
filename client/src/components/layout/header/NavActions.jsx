@@ -1,3 +1,5 @@
+import { useWishlist } from "../../../hooks/useWishlist";
+import { useCart } from "../../../hooks/useCart";
 import { useState } from "react";
 import SearchOverlay from "../../catalogue/SearchOverlay";
 import { NavLink } from "react-router-dom";
@@ -20,14 +22,25 @@ const actions = [
     path: "/account",
     icon: PiUser,
   },
-  {
-    label: "Cart",
-    path: "/cart",
-    icon: PiShoppingCartSimple,
-  },
 ];
 
+function CountBadge({ count }) {
+  if (!count) return null;
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 text-[10px] font-medium leading-none tabular-nums text-ivory"
+    >
+      {count > 99 ? "99+" : count}
+    </span>
+  );
+}
+
 const NavActions = ({ onSearch }) => {
+  const { itemCount, openCart } = useCart();
+  const { wishlistCount } = useWishlist();
+  const wishlistLabel = `Wishlist, ${wishlistCount} saved ${wishlistCount === 1 ? "item" : "items"}`;
+  const cartLabel = `Cart, ${itemCount} ${itemCount === 1 ? "item" : "items"}`;
   const [open, setOpen] = useState(false);
   return (
     <nav aria-label="Shopping actions">
@@ -41,17 +54,10 @@ const NavActions = ({ onSearch }) => {
           {open && <SearchOverlay onClose={() => setOpen(false)} />}
         </li>
         {actions.map(({ label, path, icon: Icon }) => (
-          <li
-            key={path}
-            className={
-              label === "Wishlist" || label === "Account"
-                ? "hidden lg:block"
-                : ""
-            }
-          >
+          <li key={path} className="hidden lg:block">
             <NavLink
               to={path}
-              aria-label={label}
+              aria-label={label === "Wishlist" ? wishlistLabel : label}
               className="group relative flex size-11 items-center justify-center text-ink transition-opacity duration-200 hover:opacity-60 motion-reduce:transition-none"
             >
               {({ isActive }) => (
@@ -61,6 +67,7 @@ const NavActions = ({ onSearch }) => {
                     aria-hidden="true"
                   />
 
+                  {label === "Wishlist" && <CountBadge count={wishlistCount} />}
                   {isActive && (
                     <span
                       aria-hidden="true"
@@ -72,6 +79,22 @@ const NavActions = ({ onSearch }) => {
             </NavLink>
           </li>
         ))}
+        <li>
+          <button
+            id="header-cart"
+            type="button"
+            aria-haspopup="dialog"
+            aria-label={cartLabel}
+            onClick={(event) => {
+              onSearch();
+              openCart(event.currentTarget);
+            }}
+            className="relative flex size-11 items-center justify-center text-ink transition-opacity hover:opacity-60 motion-reduce:transition-none"
+          >
+            <PiShoppingCartSimple size={22} aria-hidden="true" />
+            <CountBadge count={itemCount} />
+          </button>
+        </li>
       </ul>
     </nav>
   );

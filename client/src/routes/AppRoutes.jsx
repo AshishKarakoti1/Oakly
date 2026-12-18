@@ -4,6 +4,8 @@ import MainLayout from "../layouts/MainLayout";
 
 import ProductDetails from "../pages/ProductDetails";
 import Home from "../pages/Home";
+import Wishlist from "../pages/Wishlist";
+import Cart from "../pages/Cart";
 import Catalogue from "../pages/Catalogue";
 import PlaceholderPage from "../pages/PlaceholderPage";
 import NotFound from "../pages/NotFound";
@@ -49,11 +51,11 @@ const AppRoutes = () => {
 
         {/* Shopping */}
 
-        <Route path="wishlist" element={<PlaceholderPage title="Wishlist" />} />
+        <Route path="wishlist" element={<Wishlist />} />
 
         <Route
           path="cart"
-          element={<PlaceholderPage title="Shopping Cart" />}
+          element={<Cart />}
         />
 
         {/* Authentication */}

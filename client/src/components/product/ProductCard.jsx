@@ -1,3 +1,4 @@
+import WishlistButton from "../wishlist/WishlistButton";
 import { getFinishOptions, getPriceRange } from "../../services/products.js";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -41,7 +42,7 @@ const ProductCard = ({ product, initialVariantId }) => {
   )}`;
 
   return (
-    <article className="min-w-0">
+    <article className="relative min-w-0">
       <Link
         to={productPath}
         className="group block"
@@ -60,7 +61,7 @@ const ProductCard = ({ product, initialVariantId }) => {
           {/* Product Availability */}
 
           {isSoldOut && (
-            <span className="type-utility absolute top-3 left-3 bg-ivory px-2 py-1 text-ink md:top-4 md:left-4">
+            <span className="type-utility absolute top-3 left-3 max-w-[calc(100%_-_4rem)] bg-ivory px-2 py-1 text-ink md:top-4 md:left-4">
               Sold Out
             </span>
           )}
@@ -93,6 +94,13 @@ const ProductCard = ({ product, initialVariantId }) => {
           </p>
         </div>
       </Link>
+
+      <WishlistButton
+        card
+        productId={product.id}
+        productName={product.name}
+        variant={selectedVariant}
+      />
 
       {/* Colour Selection */}
 

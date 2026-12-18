@@ -1,3 +1,4 @@
+import { useWishlist } from "../../../hooks/useWishlist";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -62,6 +63,7 @@ const MobileAccordion = ({ id, title, activeSection, onToggle, children }) => {
 // Mobile navigation drawer
 
 const MobileMenu = ({ isOpen, onClose }) => {
+  const { wishlistCount } = useWishlist();
   const dialogRef = useRef(null);
 
   const [activeSection, setActiveSection] = useState(null);
@@ -255,7 +257,7 @@ const MobileMenu = ({ isOpen, onClose }) => {
               className="flex min-h-11 items-center gap-3 text-base text-ink"
             >
               <PiHeart size={22} aria-hidden="true" />
-              Wishlist
+              Wishlist{wishlistCount > 0 && " (" + wishlistCount + ")"}
             </Link>
 
             <Link

@@ -1,6 +1,14 @@
 import { PiMinus, PiPlus } from "react-icons/pi";
 
-export default function QuantitySelector({ quantity, stock, onChange }) {
+export default function QuantitySelector({ quantity, stock, onChange, itemName }) {
+  const suffix = itemName ? " for " + itemName : "";
+
+  // Keep keyboard focus on a control when its limit is reached.
+  function changeBy(delta) {
+    const next = quantity + delta;
+    if (next >= 1 && next <= stock) onChange(next);
+  }
+
   return (
     <div
       role="group"
@@ -9,22 +17,22 @@ export default function QuantitySelector({ quantity, stock, onChange }) {
     >
       <button
         type="button"
-        aria-label="Decrease quantity"
-        disabled={quantity <= 1}
-        onClick={() => onChange(Math.max(1, quantity - 1))}
-        className="grid size-11 place-items-center enabled:hover:bg-limestone focus-visible:-outline-offset-2 disabled:opacity-40"
+        aria-label={"Decrease quantity" + suffix}
+        aria-disabled={quantity <= 1}
+        onClick={() => changeBy(-1)}
+        className="grid size-11 place-items-center aria-[disabled=false]:hover:bg-limestone focus-visible:-outline-offset-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-40"
       >
         <PiMinus aria-hidden="true" size={17} />
       </button>
-      <output aria-label="Selected quantity" className="w-9 text-center tabular-nums">
+      <output aria-label={"Selected quantity" + suffix} className="w-9 text-center tabular-nums">
         {quantity}
       </output>
       <button
         type="button"
-        aria-label="Increase quantity"
-        disabled={quantity >= stock}
-        onClick={() => onChange(Math.min(stock, quantity + 1))}
-        className="grid size-11 place-items-center enabled:hover:bg-limestone focus-visible:-outline-offset-2 disabled:opacity-40"
+        aria-label={"Increase quantity" + suffix}
+        aria-disabled={quantity >= stock}
+        onClick={() => changeBy(1)}
+        className="grid size-11 place-items-center aria-[disabled=false]:hover:bg-limestone focus-visible:-outline-offset-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-40"
       >
         <PiPlus aria-hidden="true" size={17} />
       </button>

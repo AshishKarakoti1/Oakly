@@ -142,6 +142,7 @@ function ProductView({ product }) {
           />
           <ProductPurchase
             key={variant.id}
+            productId={product.id}
             variant={variant}
             price={price}
           />
