@@ -7,6 +7,8 @@ import AppError from "./utils/AppError.js";
 import { notFound } from "./middleware/notFound.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
+import catalogueRoutes from "./routes/catalogue.routes.js";
+
 const app = express();
 
 app.use(helmet({ strictTransportSecurity: env.NODE_ENV === "production" }));
@@ -33,6 +35,8 @@ app.get("/api/v1/ready", async (req, res) => {
   }
   res.json({ success: true, data: { status: "ready" } });
 });
+
+app.use("/api/v1", catalogueRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

@@ -75,3 +75,69 @@ test("validation converts valid input and rejects invalid input", () => {
   assert.equal(failure.status, 400);
   assert.equal(failure.details[0].field, "query.page");
 });
+
+test("invalid product slugs fail before any database lookup", async () => {
+  for (const slug of ["Forma_Sofa", "bad--slug", "a".repeat(121)]) {
+    const res = await fetch(base + "/api/v1/products/" + slug);
+    assert.equal(res.status, 400);
+    const { error } = await res.json();
+    assert.equal(error.code, "VALIDATION_ERROR");
+    assert.equal(error.details[0].field, "params.slug");
+  }
+});
+
+for (const path of ["/categories", "/products/forma-sofa"]) {
+  test(path + " reports an offline database without claiming data is missing", async () => {
+    const res = await fetch(base + "/api/v1" + path);
+    assert.equal(res.status, 503);
+    assert.equal((await res.json()).error.code, "DATABASE_UNAVAILABLE");
+  });
+}
+
+test("invalid listing filters return 400 before querying MongoDB", async () => {
+  for (const query of ["page=0", "limit=49", "sort=unknown", "inStock=yes",
+    "minPrice=-1", "minPrice=50&maxPrice=49", "page=2&page=3", "color[$ne]=grey"]) {
+    const res = await fetch(base + "/api/v1/products?" + query);
+    assert.equal(res.status, 400, query);
+    assert.equal((await res.json()).error.code, "VALIDATION_ERROR");
+  }
+});
+
+test("valid repeated filters reach the listing service even when offline", async () => {
+  const res = await fetch(base + "/api/v1/products?color=grey&color=green&material=wood");
+  assert.equal(res.status, 503);
+  assert.equal((await res.json()).error.code, "DATABASE_UNAVAILABLE");
+});
+
+const savedPair = { productId: "prd-001", variantId: "forma-sofa-oatmeal" };
+const resolveBatch = (items) => fetch(base + "/api/v1/variants/resolve", {
+  method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items }),
+});
+
+test("batch resolution rejects empty, oversized, incomplete or price-bearing requests", async () => {
+  for (const items of [[], Array(201).fill(savedPair), [{}], [{ ...savedPair, price: 1 }]]) {
+    const res = await resolveBatch(items);
+    assert.equal(res.status, 400);
+    assert.equal((await res.json()).error.code, "VALIDATION_ERROR");
+  }
+});
+
+test("invalid related slugs and variant IDs fail validation", async () => {
+  for (const path of ["/products/bad_slug/related", "/variants/bad_id"]) {
+    const res = await fetch(base + "/api/v1" + path);
+    assert.equal(res.status, 400);
+  }
+});
+
+test("offline batch returns an error instead of unavailable selections", async () => {
+  const res = await resolveBatch([savedPair]);
+  assert.equal(res.status, 503);
+  assert.equal((await res.json()).error.code, "DATABASE_UNAVAILABLE");
+});
+
+test("offline related and variant endpoints return 503", async () => {
+  for (const path of ["/products/forma-sofa/related", "/variants/forma-sofa-oatmeal"]) {
+    const res = await fetch(base + "/api/v1" + path);
+    assert.equal(res.status, 503);
+  }
+});

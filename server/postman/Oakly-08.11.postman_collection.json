@@ -1,0 +1,947 @@
+{
+  "info": {
+    "name": "Oakly API - Phase 08",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Read-only checks for the seeded Oakly catalogue. Run once against the local API. The final folder expects 400 and 404 responses."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Server",
+      "item": [
+        {
+          "name": "Root",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": []
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 200\", () => { pm.expect(Boolean(pm.response.code === 200)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === true)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(d.message === \"Oakly API is running\")).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 200\", () => { pm.expect(Boolean(pm.response.code === 200)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === true)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(d.status === \"ok\")).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Readiness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/ready",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "ready"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 200\", () => { pm.expect(Boolean(pm.response.code === 200)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === true)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(d.status === \"ready\")).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Catalogue",
+      "item": [
+        {
+          "name": "Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 200\", () => { pm.expect(Boolean(pm.response.code === 200)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === true)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(d.length === 7 && d.flatMap(c=>c.subcategories).length === 25)).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Default page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 200\", () => { pm.expect(Boolean(pm.response.code === 200)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === true)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(m.total === 36 && m.totalPages === 3 && d.length === 12 && m.page === 1)).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Second page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products?page=2&limit=12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "2"
+                },
+                {
+                  "key": "limit",
+                  "value": "12"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 200\", () => { pm.expect(Boolean(pm.response.code === 200)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === true)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(m.page === 2 && m.hasNextPage && d.length === 12)).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products?q=forma",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "forma"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 200\", () => { pm.expect(Boolean(pm.response.code === 200)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === true)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(d.some(x=>x.id===\"prd-001\"))).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Empty search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products?q=zzzzzznomatch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "zzzzzznomatch"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 200\", () => { pm.expect(Boolean(pm.response.code === 200)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === true)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(d.length === 0 && m.total === 0)).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Category and subcategory",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products?category=sofas&subcategory=three-seater-sofas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "sofas"
+                },
+                {
+                  "key": "subcategory",
+                  "value": "three-seater-sofas"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 200\", () => { pm.expect(Boolean(pm.response.code === 200)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === true)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(d.length && d.every(x=>x.subcategory===\"three-seater-sofas\"))).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Price range and ascending sort",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products?minPrice=10000&maxPrice=49999&sort=price-asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "minPrice",
+                  "value": "10000"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "49999"
+                },
+                {
+                  "key": "sort",
+                  "value": "price-asc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 200\", () => { pm.expect(Boolean(pm.response.code === 200)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === true)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(d.length && d.every((x,i)=>x.startingPrice>=10000 && x.startingPrice<=49999 && (!i || d[i-1].startingPrice<=x.startingPrice)))).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Multiple colours and stock",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products?color=grey&color=beige&inStock=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "color",
+                  "value": "grey"
+                },
+                {
+                  "key": "color",
+                  "value": "beige"
+                },
+                {
+                  "key": "inStock",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 200\", () => { pm.expect(Boolean(pm.response.code === 200)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === true)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(d.length && d.every(x=>x.variants.some(t=>t.id===x.initialVariantId && t.stock>0 && [\"grey\",\"beige\"].includes(t.colorFamily))))).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products/forma-sofa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                "forma-sofa"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 200\", () => { pm.expect(Boolean(pm.response.code === 200)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === true)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(d.id===\"prd-001\" && d.variants.length && !d._id)).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Related",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products/forma-sofa/related",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                "forma-sofa",
+                "related"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 200\", () => { pm.expect(Boolean(pm.response.code === 200)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === true)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(d.length>0 && d.length<=4 && d.every(x=>x.id!==\"prd-001\") && new Set(d.map(x=>x.id)).size===d.length)).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Shopping",
+      "item": [
+        {
+          "name": "Exact configuration",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/variants/forma-sofa-oatmeal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "variants",
+                "forma-sofa-oatmeal"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 200\", () => { pm.expect(Boolean(pm.response.code === 200)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === true)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(d.variantId===\"forma-sofa-oatmeal\" && d.variant.price===d.price && d.product.id===\"prd-001\")).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Batch including mismatch and duplicate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/variants/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "variants",
+                "resolve"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"prd-001\",\n      \"variantId\": \"forma-sofa-oatmeal\"\n    },\n    {\n      \"productId\": \"prd-002\",\n      \"variantId\": \"forma-sofa-oatmeal\"\n    },\n    {\n      \"productId\": \"prd-001\",\n      \"variantId\": \"forma-sofa-oatmeal\"\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 200\", () => { pm.expect(Boolean(pm.response.code === 200)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === true)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(d.length===3 && d[0].variant.id===\"forma-sofa-oatmeal\" && d[1].status===\"unavailable\" && d[2].variant.id===d[0].variant.id)).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Expected errors",
+      "item": [
+        {
+          "name": "Invalid limit",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products?limit=49",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "49"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 400\", () => { pm.expect(Boolean(pm.response.code === 400)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === false)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(body.error.code === \"VALIDATION_ERROR\" && !body.error.stack)).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reversed prices",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products?minPrice=100&maxPrice=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "minPrice",
+                  "value": "100"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 400\", () => { pm.expect(Boolean(pm.response.code === 400)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === false)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(body.error.code === \"VALIDATION_ERROR\" && !body.error.stack)).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid slug",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products/bad_slug",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                "bad_slug"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 400\", () => { pm.expect(Boolean(pm.response.code === 400)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === false)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(body.error.code === \"VALIDATION_ERROR\" && !body.error.stack)).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing product",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/products/missing-oakly-product",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                "missing-oakly-product"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 404\", () => { pm.expect(Boolean(pm.response.code === 404)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === false)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(body.error.code === \"PRODUCT_NOT_FOUND\" && !body.error.stack)).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing variant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/variants/missing-oakly-variant",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "variants",
+                "missing-oakly-variant"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 404\", () => { pm.expect(Boolean(pm.response.code === 404)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === false)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(body.error.code === \"VARIANT_NOT_FOUND\" && !body.error.stack)).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown route",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/unknown",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "unknown"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 404\", () => { pm.expect(Boolean(pm.response.code === 404)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === false)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(body.error.code === \"ROUTE_NOT_FOUND\" && !body.error.stack)).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Empty batch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/variants/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "variants",
+                "resolve"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": []\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 400\", () => { pm.expect(Boolean(pm.response.code === 400)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === false)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(body.error.code === \"VALIDATION_ERROR\" && !body.error.stack)).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Client price rejected",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/variants/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "variants",
+                "resolve"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productId\": \"prd-001\",\n      \"variantId\": \"forma-sofa-oatmeal\",\n      \"price\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 400\", () => { pm.expect(Boolean(pm.response.code === 400)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === false)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(body.error.code === \"VALIDATION_ERROR\" && !body.error.stack)).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Malformed JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/variants/resolve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "variants",
+                "resolve"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const d = body.data, m = body.meta;",
+                  "pm.test(\"HTTP 400\", () => { pm.expect(Boolean(pm.response.code === 400)).to.equal(true); });",
+                  "pm.test(\"Success flag\", () => { pm.expect(Boolean(body.success === false)).to.equal(true); });",
+                  "pm.test(\"Response contract\", () => { pm.expect(Boolean(body.error.code === \"INVALID_JSON\" && !body.error.stack)).to.equal(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
