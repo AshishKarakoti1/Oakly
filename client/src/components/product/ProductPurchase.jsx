@@ -5,7 +5,7 @@ import { formatPrice } from "../../utils/formatPrice";
 import QuantitySelector from "./QuantitySelector";
 
 export default function ProductPurchase({ productId, variant, price }) {
-  const { getQuantity, addToCart, openCart } = useCart();
+  const { busy, getQuantity, addToCart, openCart } = useCart();
   const inCart = getQuantity(productId, variant.id);
   const remaining = Math.max(0, variant.stock - inCart);
   const soldOut = variant.stock === 0;
@@ -55,7 +55,7 @@ export default function ProductPurchase({ productId, variant, price }) {
         <button
           type="button"
           aria-haspopup="dialog"
-          disabled={remaining === 0}
+          disabled={busy || remaining === 0}
           onClick={handleAdd}
           className="flex min-h-14 min-w-0 flex-1 flex-wrap items-center justify-center gap-x-3 bg-ink px-3 py-3 font-medium text-ivory transition-colors enabled:hover:bg-graphite focus-visible:-outline-offset-4 focus-visible:outline-ivory disabled:cursor-not-allowed disabled:bg-warm-grey disabled:text-graphite motion-reduce:transition-none"
         >

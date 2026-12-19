@@ -1,3 +1,4 @@
+import { useAccountLink } from "./useAccountLink";
 import { useWishlist } from "../../../hooks/useWishlist";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -63,6 +64,7 @@ const MobileAccordion = ({ id, title, activeSection, onToggle, children }) => {
 // Mobile navigation drawer
 
 const MobileMenu = ({ isOpen, onClose }) => {
+  const account = useAccountLink();
   const { wishlistCount } = useWishlist();
   const dialogRef = useRef(null);
 
@@ -261,12 +263,13 @@ const MobileMenu = ({ isOpen, onClose }) => {
             </Link>
 
             <Link
-              to="/account"
+              to={account.path}
+              state={account.state}
               onClick={onClose}
               className="flex min-h-11 items-center gap-3 text-base text-ink"
             >
               <PiUser size={22} aria-hidden="true" />
-              My Account
+              {account.label}
             </Link>
           </div>
         </nav>

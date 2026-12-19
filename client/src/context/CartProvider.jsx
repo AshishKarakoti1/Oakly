@@ -1,3 +1,5 @@
+import { useShopping } from "../hooks/useShopping";
+import ShoppingNotice from "../components/common/ShoppingNotice";
 import { useEffect, useState } from "react";
 import CartDrawer from "../components/cart/CartDrawer";
 import { CartContext } from "../hooks/useCart";
@@ -8,15 +10,22 @@ import { loadCart, saveCart } from "../utils/storage";
 
 export default function CartProvider({ children }) {
   const [opener, setOpener] = useState(null);
-  const [items, dispatch] = useGuestItems(cartReducer, loadCart, saveCart);
+  const [local, updateLocal] = useGuestItems(cartReducer, loadCart, saveCart);
+  const { guest, snapshot, edit, busy, ready } = useShopping();
+  const items = guest ? local : snapshot.cart;
+  function dispatch(action) {
+    if (guest) updateLocal(action);
+    else edit("cart", action);
+  }
   const resolution = useShoppingItems(items, "/cart", Boolean(opener));
   const { data, resolve } = resolution;
 
   useEffect(() => {
-    if (data) dispatch({ type: "reconcile", data });
-  }, [data, dispatch]);
+    if (guest && data) updateLocal({ type: "reconcile", data });
+  }, [data, guest, updateLocal]);
 
   const value = {
+    busy, ready,
     ...getCartSummary(items, resolve),
     resolution,
     openCart: setOpener,
@@ -38,6 +47,7 @@ export default function CartProvider({ children }) {
   return (
     <CartContext.Provider value={value}>
       {children}
+      {!opener && <ShoppingNotice />}
       {opener && <CartDrawer opener={opener} onClose={() => setOpener(null)} />}
     </CartContext.Provider>
   );

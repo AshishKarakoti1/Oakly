@@ -11,7 +11,7 @@ const breadcrumbs = [
 ];
 
 export default function Cart() {
-  const { lines, itemCount } = useCart();
+  const { lines, itemCount, ready } = useCart();
   const empty = lines.length === 0;
 
   return (
@@ -28,7 +28,7 @@ export default function Cart() {
           aria-label="Cart contents"
           className={`min-w-0 scroll-mt-28 border-y border-warm-grey ${empty ? "lg:col-span-2" : ""}`}
         >
-          {empty ? (
+          {!ready ? <p className="py-10" role="status">Waiting for your cart...</p> : empty ? (
             <div className="py-16 text-center md:py-24">
               <h2 className="type-h3" role="status">Your cart is empty.</h2>
               <p className="type-body mt-2 text-graphite">

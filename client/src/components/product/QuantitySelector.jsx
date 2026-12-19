@@ -1,12 +1,12 @@
 import { PiMinus, PiPlus } from "react-icons/pi";
 
-export default function QuantitySelector({ quantity, stock, onChange, itemName }) {
+export default function QuantitySelector({ quantity, stock, onChange, itemName, disabled = false }) {
   const suffix = itemName ? " for " + itemName : "";
 
   // Keep keyboard focus on a control when its limit is reached.
   function changeBy(delta) {
     const next = quantity + delta;
-    if (next >= 1 && next <= stock) onChange(next);
+    if (!disabled && next >= 1 && next <= stock) onChange(next);
   }
 
   return (
@@ -18,7 +18,7 @@ export default function QuantitySelector({ quantity, stock, onChange, itemName }
       <button
         type="button"
         aria-label={"Decrease quantity" + suffix}
-        aria-disabled={quantity <= 1}
+        aria-disabled={disabled || quantity <= 1}
         onClick={() => changeBy(-1)}
         className="grid size-11 place-items-center aria-[disabled=false]:hover:bg-limestone focus-visible:-outline-offset-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-40"
       >
@@ -30,7 +30,7 @@ export default function QuantitySelector({ quantity, stock, onChange, itemName }
       <button
         type="button"
         aria-label={"Increase quantity" + suffix}
-        aria-disabled={quantity >= stock}
+        aria-disabled={disabled || quantity >= stock}
         onClick={() => changeBy(1)}
         className="grid size-11 place-items-center aria-[disabled=false]:hover:bg-limestone focus-visible:-outline-offset-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-40"
       >

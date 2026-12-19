@@ -3,7 +3,7 @@ import { useWishlist } from "../../hooks/useWishlist";
 import { describeVariant } from "../../services/products";
 
 export default function WishlistButton({ productId, productName, variant, card = false }) {
-  const { isSaved, toggleWishlist } = useWishlist();
+  const { busy, isSaved, toggleWishlist } = useWishlist();
   const saved = isSaved(productId, variant.id);
   const Icon = saved ? PiHeartFill : PiHeart;
   const selection = [productName, describeVariant(variant)].filter(Boolean).join(", ");
@@ -12,6 +12,7 @@ export default function WishlistButton({ productId, productName, variant, card =
     <button
       type="button"
       aria-label={"Wishlist: " + selection}
+      disabled={busy}
       aria-pressed={saved}
       title={(saved ? "Remove from wishlist: " : "Add to wishlist: ") + selection}
       onClick={() => toggleWishlist(productId, variant.id)}

@@ -6,7 +6,7 @@ import StoreImage from "../common/StoreImage";
 import QuantitySelector from "../product/QuantitySelector";
 
 export default function CartItem({ line }) {
-  const { setQuantity, removeFromCart } = useCart();
+  const { busy, setQuantity, removeFromCart } = useCart();
   const { product, variant, quantity, available, lineTotal } = line;
   function handleRemove(event) {
     const row = event.currentTarget.closest("li");
@@ -23,7 +23,7 @@ export default function CartItem({ line }) {
         <p className="mt-2 text-sm text-graphite">
           {line.status === "unavailable" && "Unavailable. Excluded from subtotal. "}Quantity: {quantity}.
         </p>
-        <button type="button" onClick={handleRemove} aria-label={"Remove " + line.variantId}
+        <button type="button" disabled={busy} onClick={handleRemove} aria-label={"Remove " + line.variantId}
           className="min-h-11 text-sm underline underline-offset-4">
           Remove
         </button>
@@ -57,15 +57,22 @@ export default function CartItem({ line }) {
           <p className="mt-2 text-sm text-graphite">Stock limit reached</p>
         )}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2">
+          {!available && variant.stock > 0 && (
+            <button type="button" disabled={busy} className="min-h-11 underline"
+              onClick={() => setQuantity(product.id, variant.id, variant.stock)}>
+              Reduce to {variant.stock} in stock
+            </button>
+          )}
           {available && (
             <QuantitySelector
+              disabled={busy}
               itemName={name}
               quantity={quantity}
               stock={variant.stock}
               onChange={(value) => setQuantity(product.id, variant.id, value)}
             />
           )}
-          <button type="button" onClick={handleRemove} aria-label={"Remove " + name}
+          <button type="button" disabled={busy} onClick={handleRemove} aria-label={"Remove " + name}
             className="min-h-11 min-w-11 text-sm text-graphite underline underline-offset-4 hover:text-ink">
             Remove
           </button>

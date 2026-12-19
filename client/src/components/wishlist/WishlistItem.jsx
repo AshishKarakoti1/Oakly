@@ -8,7 +8,7 @@ import StoreImage from "../common/StoreImage";
 
 export default function WishlistItem({ item }) {
   const { product, variant, price } = item;
-  const { removeFromWishlist } = useWishlist();
+  const { busy, removeFromWishlist } = useWishlist();
   const { addToCart, getQuantity, openCart } = useCart();
   function handleRemove(event) {
     const card = event.currentTarget.closest('[role="listitem"]');
@@ -25,7 +25,7 @@ export default function WishlistItem({ item }) {
         <p className="mt-2 text-sm text-graphite">
           {item.status === "unavailable" ? "Unavailable. Your selection is saved." : "Your selection is saved."}
         </p>
-        <button type="button" onClick={handleRemove} aria-label={"Remove " + item.variantId}
+        <button type="button" disabled={busy} onClick={handleRemove} aria-label={"Remove " + item.variantId}
           className="min-h-11 text-sm underline underline-offset-4">
           Remove
         </button>
@@ -65,13 +65,13 @@ export default function WishlistItem({ item }) {
         </div>
         <p className="mt-1 text-sm text-graphite">{configuration}</p>
       </Link>
-      <button type="button" onClick={handleRemove}
+      <button type="button" disabled={busy} onClick={handleRemove}
         aria-label={"Remove from wishlist: " + name}
         title="Remove from wishlist"
         className="absolute top-1 right-1 grid size-11 place-items-center text-ink focus-visible:outline-2 md:top-2 md:right-2">
         <PiHeartFill size={22} aria-hidden="true" />
       </button>
-      <button type="button" onClick={handleAdd} disabled={atLimit}
+      <button type="button" onClick={handleAdd} disabled={busy || atLimit}
         aria-label={label + ": " + name} aria-haspopup="dialog"
         className="mt-auto min-h-12 w-full bg-ink px-2 py-2 text-sm font-medium text-ivory enabled:hover:bg-graphite focus-visible:-outline-offset-4 focus-visible:outline-ivory disabled:cursor-not-allowed disabled:bg-limestone disabled:text-graphite md:text-base">
         {label}

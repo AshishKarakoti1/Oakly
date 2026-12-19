@@ -1,3 +1,4 @@
+import ShoppingNotice from "../common/ShoppingNotice";
 import { useLayoutEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { PiX } from "react-icons/pi";
@@ -6,7 +7,7 @@ import CartItem from "./CartItem";
 import CartSummary from "./CartSummary";
 
 export default function CartDrawer({ opener, onClose }) {
-  const { lines, itemCount } = useCart();
+  const { lines, itemCount, ready, busy } = useCart();
   const ref = useRef(null);
   const location = useLocation();
   const initialKey = useRef(location.key);
@@ -56,7 +57,10 @@ export default function CartDrawer({ opener, onClose }) {
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [@media(max-height:480px)]:flex-none [@media(max-height:480px)]:overflow-visible px-5 md:px-6"
           data-cart-list role="region" aria-label="Cart contents" tabIndex={0}>
-          {lines.length === 0 ? (
+          <ShoppingNotice inline />
+          {!ready || (busy && !lines.length) ? (
+            <p className="py-10 text-center" role="status">Checking your cart...</p>
+          ) : lines.length === 0 ? (
             <div className="my-auto py-10 text-center">
               <p role="status" className="text-2xl tracking-tight">Your cart is empty.</p>
               <p className="mt-2 text-graphite">Explore furniture and objects for your home.</p>

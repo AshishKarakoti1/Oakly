@@ -1,3 +1,4 @@
+import { useAccountLink } from "./useAccountLink";
 import { useWishlist } from "../../../hooks/useWishlist";
 import { useCart } from "../../../hooks/useCart";
 import { useState } from "react";
@@ -10,19 +11,6 @@ import {
   PiUser,
   PiShoppingCartSimple,
 } from "react-icons/pi";
-
-const actions = [
-  {
-    label: "Wishlist",
-    path: "/wishlist",
-    icon: PiHeart,
-  },
-  {
-    label: "Account",
-    path: "/account",
-    icon: PiUser,
-  },
-];
 
 function CountBadge({ count }) {
   if (!count) return null;
@@ -38,8 +26,13 @@ function CountBadge({ count }) {
 
 const NavActions = ({ onSearch }) => {
   const { itemCount, openCart } = useCart();
+  const account = useAccountLink();
   const { wishlistCount } = useWishlist();
   const wishlistLabel = `Wishlist, ${wishlistCount} saved ${wishlistCount === 1 ? "item" : "items"}`;
+  const actions = [
+    { path: "/wishlist", label: wishlistLabel, icon: PiHeart },
+    { ...account, icon: PiUser },
+  ];
   const cartLabel = `Cart, ${itemCount} ${itemCount === 1 ? "item" : "items"}`;
   const [open, setOpen] = useState(false);
   return (
@@ -53,11 +46,12 @@ const NavActions = ({ onSearch }) => {
           </button>
           {open && <SearchOverlay onClose={() => setOpen(false)} />}
         </li>
-        {actions.map(({ label, path, icon: Icon }) => (
+        {actions.map(({ label, path, state, icon: Icon }) => (
           <li key={path} className="hidden lg:block">
             <NavLink
               to={path}
-              aria-label={label === "Wishlist" ? wishlistLabel : label}
+              state={state}
+              aria-label={label}
               className="group relative flex size-11 items-center justify-center text-ink transition-opacity duration-200 hover:opacity-60 motion-reduce:transition-none"
             >
               {({ isActive }) => (
@@ -67,7 +61,7 @@ const NavActions = ({ onSearch }) => {
                     aria-hidden="true"
                   />
 
-                  {label === "Wishlist" && <CountBadge count={wishlistCount} />}
+                  {path === "/wishlist" && <CountBadge count={wishlistCount} />}
                   {isActive && (
                     <span
                       aria-hidden="true"

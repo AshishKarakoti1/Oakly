@@ -12,7 +12,7 @@ const breadcrumbs = [
 ];
 
 export default function Wishlist() {
-  const { savedItems, wishlistCount, resolution } = useWishlist();
+  const { savedItems, wishlistCount, resolution, ready } = useWishlist();
 
   return (
     <Container className="pb-20 md:pb-28">
@@ -22,7 +22,7 @@ export default function Wishlist() {
       />
       <section aria-label="Saved items" tabIndex={-1} className="scroll-mt-28">
         <RequestStatus state={resolution} label="saved items" />
-        {wishlistCount ? (
+        {!ready ? <p className="py-10" role="status">Waiting for your wishlist...</p> : wishlistCount ? (
           <Grid role="list" className="gap-y-10 md:gap-y-12 lg:gap-y-16">
             {savedItems.map((item) => (
               <WishlistItem key={item.productId + ":" + item.variantId} item={item} />
