@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import RouteBoundary from "./RouteBoundary";
 import { Outlet, useLocation } from "react-router-dom";
 
 import AnnouncementBar from "../components/layout/header/AnnouncementBar";
@@ -27,7 +29,15 @@ const MainLayout = () => {
         tabIndex={-1}
         className="flex-1"
       >
-        <Outlet />
+        <RouteBoundary key={location.pathname}>
+          <Suspense fallback={
+            <p role="status" className="min-h-[60vh] px-page py-16 text-graphite">
+              Loading page...
+            </p>
+          }>
+            <Outlet />
+          </Suspense>
+        </RouteBoundary>
       </main>
 
       <Footer />

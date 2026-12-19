@@ -10,6 +10,29 @@ export default function WishlistItem({ item }) {
   const { product, variant, price } = item;
   const { removeFromWishlist } = useWishlist();
   const { addToCart, getQuantity, openCart } = useCart();
+  function handleRemove(event) {
+    const card = event.currentTarget.closest('[role="listitem"]');
+    const neighbor = card.nextElementSibling ?? card.previousElementSibling;
+    const target = neighbor?.querySelector("a, button") ?? card.closest("section");
+    target?.focus();
+    removeFromWishlist(item.productId, item.variantId);
+  }
+
+  if (item.unresolved) {
+    return (
+      <div role="listitem" className="col-span-2 md:col-span-4 xl:col-span-3">
+        <p className="type-product break-words">{item.variantId}</p>
+        <p className="mt-2 text-sm text-graphite">
+          {item.status === "unavailable" ? "Unavailable. Your selection is saved." : "Your selection is saved."}
+        </p>
+        <button type="button" onClick={handleRemove} aria-label={"Remove " + item.variantId}
+          className="min-h-11 text-sm underline underline-offset-4">
+          Remove
+        </button>
+      </div>
+    );
+  }
+
   const configuration = describeVariant(variant);
   const name = product.name + ", " + configuration;
   const soldOut = variant.stock === 0;
@@ -18,16 +41,8 @@ export default function WishlistItem({ item }) {
 
   function handleAdd(event) {
     if (atLimit) return;
-    addToCart(product.id, variant.id, 1);
+    addToCart(product.id, variant, 1);
     openCart(event.currentTarget);
-  }
-
-  function handleRemove(event) {
-    const card = event.currentTarget.closest('[role="listitem"]');
-    const neighbor = card.nextElementSibling ?? card.previousElementSibling;
-    const target = neighbor?.querySelector("a") ?? card.closest("section");
-    target?.focus();
-    removeFromWishlist(product.id, variant.id);
   }
 
   return (

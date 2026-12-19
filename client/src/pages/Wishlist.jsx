@@ -1,3 +1,4 @@
+import RequestStatus from "../components/catalogue/RequestStatus";
 import { Link } from "react-router-dom";
 import CatalogueHeader from "../components/catalogue/CatalogueHeader";
 import Container from "../components/layout/Container";
@@ -11,7 +12,7 @@ const breadcrumbs = [
 ];
 
 export default function Wishlist() {
-  const { savedItems, wishlistCount } = useWishlist();
+  const { savedItems, wishlistCount, resolution } = useWishlist();
 
   return (
     <Container className="pb-20 md:pb-28">
@@ -20,10 +21,11 @@ export default function Wishlist() {
         breadcrumbs={breadcrumbs}
       />
       <section aria-label="Saved items" tabIndex={-1} className="scroll-mt-28">
+        <RequestStatus state={resolution} label="saved items" />
         {wishlistCount ? (
           <Grid role="list" className="gap-y-10 md:gap-y-12 lg:gap-y-16">
             {savedItems.map((item) => (
-              <WishlistItem key={item.variant.id} item={item} />
+              <WishlistItem key={item.productId + ":" + item.variantId} item={item} />
             ))}
           </Grid>
         ) : (

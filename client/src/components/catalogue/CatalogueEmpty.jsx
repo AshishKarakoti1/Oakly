@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from "react-router-dom";
-import { getCatalogue, readFilters } from "../../services/catalogue";
+import { useListing } from "../../hooks/useCatalogue";
+import { readFilters } from "../../services/catalogueFilters";
 import { activeFilters, clearFilters } from "./filterOptions";
 
 export default function CatalogueEmpty({ prompt, category, subcategory }) {
@@ -7,8 +8,17 @@ export default function CatalogueEmpty({ prompt, category, subcategory }) {
   const filters = readFilters(params);
   const query = filters.query;
   const cleared = clearFilters(params);
-  const canClear = !prompt && activeFilters(filters).length > 0 &&
-    getCatalogue({ category, subcategory, filters: readFilters(cleared) }).length > 0;
+  const checkFilters = !prompt && activeFilters(filters).length > 0;
+  const withoutFilters = readFilters(cleared);
+  const local = useListing(checkFilters ? {
+    category, subcategory, filters: withoutFilters, limit: 1,
+  } : null);
+  const canClear = checkFilters && (local.data?.meta.total > 0 || Boolean(local.error));
+  const other = useListing(!prompt && query && category && !local.loading && !canClear
+    ? { filters: withoutFilters, limit: 1 } : null);
+  if (local.loading || other.loading) {
+    return <p role="status" className="py-8 text-graphite">Checking other matches...</p>;
+  }
 
   let title = "No products here yet";
   let message = "Browse the full catalogue to explore other collections.";
@@ -27,7 +37,7 @@ export default function CatalogueEmpty({ prompt, category, subcategory }) {
     title = "No results for “" + query + "”";
     message = "Check the spelling or try a broader term, like “chair” or “oak”.";
     const acrossCategories = new URLSearchParams(cleared);
-    if (category && getCatalogue({ filters: readFilters(acrossCategories) }).length) {
+    if (other.data?.meta.total > 0) {
       message = "This search has matches in other categories.";
       action = "Search all categories";
       path = "/search?" + acrossCategories;

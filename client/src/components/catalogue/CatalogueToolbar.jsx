@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { PiSlidersHorizontal, PiX } from "react-icons/pi";
 import FilterDrawer from "./FilterDrawer";
 import { activeFilters, changeFilter, clearFilters } from "./filterOptions";
-import { readFilters } from "../../services/catalogue";
+import { readFilters } from "../../services/catalogueFilters";
 const sortOptions = [
   ["featured", "Featured"],
   ["bestsellers", "Bestsellers"],
@@ -32,7 +32,7 @@ const CatalogueToolbar = ({ count, sort, onSortChange, category, subcategory }) 
       Filters{items.length > 0 && " (" + items.length + ")"}
     </button>
     <p role="status" aria-atomic="true" className="type-utility text-graphite max-sm:order-last max-sm:w-full max-sm:pb-2">
-      {count} {count === 1 ? "product" : "products"}
+      {count != null && count + (count === 1 ? " product" : " products")}
     </p>
 
     <label className="type-nav ml-auto flex items-center gap-2">

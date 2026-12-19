@@ -46,7 +46,7 @@ export default function Cart() {
               <h2 className="sr-only">Items in your cart</h2>
               <ul className="divide-y divide-warm-grey">
                 {lines.map((line) => (
-                  <CartItem key={line.variantId} line={line} />
+                  <CartItem key={line.productId + ":" + line.variantId} line={line} />
                 ))}
               </ul>
             </>

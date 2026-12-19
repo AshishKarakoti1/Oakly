@@ -3,13 +3,12 @@ import Grid from "../layout/Grid";
 import SectionHeader from "../common/SectionHeader";
 import ProductCard from "../product/ProductCard";
 
-import { products } from "../../data/products";
-
-const bestsellerProducts = products
-  .filter((product) => product.isBestseller)
-  .slice(0, 4);
+import RequestStatus from "../catalogue/RequestStatus";
+import { useListing } from "../../hooks/useCatalogue";
 
 const Bestsellers = () => {
+  const state = useListing({ filters: { sort: "bestsellers" }, limit: 4 });
+  const bestsellerProducts = state.data?.data.filter((p) => p.isBestseller) ?? [];
   return (
     <Section aria-labelledby="bestsellers-title">
       <SectionHeader
@@ -18,6 +17,9 @@ const Bestsellers = () => {
         link="/shop?sort=bestsellers"
       />
 
+      {!bestsellerProducts.length && (
+        <RequestStatus state={state} label="bestsellers" empty="No bestsellers available." />
+      )}
       <Grid className="gap-y-8 md:gap-y-10">
         {bestsellerProducts.map((product) => (
           <div

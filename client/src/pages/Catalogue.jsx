@@ -9,14 +9,18 @@ import CategoryNav from "../components/catalogue/CategoryNav";
 import CatalogueToolbar from "../components/catalogue/CatalogueToolbar";
 import ProductGrid from "../components/catalogue/ProductGrid";
 
-import { categories } from "../data/categories";
-import { getCatalogue, readFilters } from "../services/catalogue";
+import { useCategories, useListing } from "../hooks/useCatalogue";
+import RequestStatus from "../components/catalogue/RequestStatus";
+import { readFilters } from "../services/catalogueFilters";
 
 import NotFound from "./NotFound";
 
 const Catalogue = ({ searchPage = false }) => {
   const { category: categorySlug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const groups = useCategories();
+  const categories = groups.data ?? [];
 
   // Find the primary category
 
@@ -38,12 +42,6 @@ const Catalogue = ({ searchPage = false }) => {
     (subcategory) => subcategory.slug === categorySlug,
   );
 
-  // Handle invalid category URLs
-
-  if (categorySlug && !primaryCategory && !selectedSubcategory) {
-    return <NotFound />;
-  }
-
   // Page information
 
   const filters = readFilters(searchParams);
@@ -64,11 +62,18 @@ const Catalogue = ({ searchPage = false }) => {
 
   const activeCategory = primaryCategory?.slug ?? parentCategory?.slug ?? "all";
 
-  const visibleProducts = getCatalogue({
+  const invalid = categorySlug && !primaryCategory && !selectedSubcategory;
+  const prompt = searchPage && !query;
+  const state = useListing(!groups.data || invalid || prompt ? null : {
     category: activeCategory === "all" ? undefined : activeCategory,
     subcategory: selectedSubcategory?.slug,
     filters,
   });
+  if (!groups.data) {
+    return <Container><RequestStatus state={groups} label="categories" /></Container>;
+  }
+  if (invalid) return <NotFound />;
+  const visibleProducts = state.data?.data ?? [];
 
   const handleSortChange = (sort) => {
     const next = new URLSearchParams(searchParams);
@@ -144,7 +149,7 @@ const Catalogue = ({ searchPage = false }) => {
 
       {(!searchPage || query) && (
         <CatalogueToolbar
-          count={visibleProducts.length}
+          count={state.data?.meta.total}
           category={activeCategory === "all" ? undefined : activeCategory}
           subcategory={selectedSubcategory?.slug}
           sort={filters.sort}
@@ -155,7 +160,9 @@ const Catalogue = ({ searchPage = false }) => {
       {/* Product Grid */}
 
       <div className="pb-section">
-        {(searchPage && !query) || visibleProducts.length === 0 ? (
+        {state.loading || state.error ? (
+          <RequestStatus state={state} label="products" />
+        ) : prompt || visibleProducts.length === 0 ? (
           <CatalogueEmpty
             prompt={searchPage && !query}
             category={activeCategory === "all" ? undefined : activeCategory}

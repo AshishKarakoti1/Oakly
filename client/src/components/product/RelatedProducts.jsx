@@ -2,11 +2,11 @@ import Section from "../layout/Section";
 import Grid from "../layout/Grid";
 import SectionHeader from "../common/SectionHeader";
 import ProductCard from "./ProductCard";
-import { getRelatedProducts } from "../../services/relatedProducts";
+import RequestStatus from "../catalogue/RequestStatus";
 
-export default function RelatedProducts({ product }) {
-  const recommendations = getRelatedProducts(product);
-  if (!recommendations.length) return null;
+export default function RelatedProducts({ product, state }) {
+  const recommendations = state.data ?? [];
+  if (!state.loading && !state.error && !recommendations.length) return null;
 
   return (
     <Section contained={false} aria-labelledby="related-products-title">
@@ -16,6 +16,7 @@ export default function RelatedProducts({ product }) {
         link={"/shop/" + product.category}
       />
 
+      <RequestStatus state={state} label="related products" />
       <Grid className="gap-y-8 md:gap-y-10">
         {recommendations.map((item) => (
           <div

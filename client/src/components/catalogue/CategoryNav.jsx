@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 
-import { categories } from "../../data/categories";
+import { useCategories } from "../../hooks/useCatalogue";
 
-const categoryLinks = [
+const linksFor = (categories) => [
   {
     slug: "all",
     name: "All Products",
@@ -20,6 +20,7 @@ const CategoryNav = ({
   activeCategory,
   isSubcategory = false,
 }) => {
+  const categoryLinks = linksFor(useCategories().data);
   const { search } = useLocation();
   const navigationRef = useRef(null);
   const activeLinkRef = useRef(null);

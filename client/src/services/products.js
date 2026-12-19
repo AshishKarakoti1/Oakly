@@ -1,5 +1,3 @@
-import { products } from "../data/products.js";
-
 export function getVariantPrice(product, variant) {
   return variant.price ?? product.price;
 }
@@ -40,15 +38,6 @@ export function getFinishOptions(product, initialId = product.initialVariantId) 
     const options = matches.length ? matches : group;
     return resolveVariant({ variants: options }, initialId);
   });
-}
-
-// Keep the detailed copy out of the catalogue's initial bundle.
-export async function getProductBySlug(slug) {
-  const product = products.find((item) => item.slug === slug);
-  if (!product) return null;
-
-  const { productDetails } = await import("../data/productDetails.js");
-  return { ...product, ...productDetails[product.id] };
 }
 
 export function getConfiguration(product, variant) {

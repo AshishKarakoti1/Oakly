@@ -3,8 +3,8 @@ import ProductInformation from "../components/product/ProductInformation";
 import ProductPurchase from "../components/product/ProductPurchase";
 import ProductOptions from "../components/product/ProductOptions";
 import ProductGallery from "../components/product/ProductGallery";
-import { categories } from "../data/categories";
-import { useEffect, useState } from "react";
+import { useCategories, useProduct, useRelatedProducts } from "../hooks/useCatalogue";
+import RequestStatus from "../components/catalogue/RequestStatus";
 import {
   Link,
   Navigate,
@@ -16,7 +16,6 @@ import Container from "../components/layout/Container";
 import {
   describeVariant,
   getConfiguration,
-  getProductBySlug,
   resolveVariant,
 } from "../services/products.js";
 import { formatPrice } from "../utils/formatPrice.js";
@@ -30,53 +29,24 @@ export default function ProductDetails() {
 }
 
 function ProductLoader({ slug }) {
-  const [product, setProduct] = useState(undefined);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-
-    getProductBySlug(slug)
-      .then((result) => {
-        if (active) setProduct(result);
-      })
-      .catch(() => {
-        if (active) setFailed(true);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [slug]);
-
-  if (failed) {
+  // Separate requests let the main product render even if recommendations fail.
+  const product = useProduct(slug);
+  const related = useRelatedProducts(slug);
+  if (product.error?.code === "PRODUCT_NOT_FOUND" || product.error?.code === "VALIDATION_ERROR") {
+    return <NotFound />;
+  }
+  if (product.loading || product.error) {
     return (
       <Container className="min-h-[60vh] py-16">
-        <p role="alert">We couldn't load this product.</p>
-        <button
-          type="button"
-          className="mt-4 underline"
-          onClick={() => window.location.reload()}
-        >
-          Try again
-        </button>
+        <RequestStatus state={product} label="this product" />
       </Container>
     );
   }
-
-  if (product === undefined) {
-    return (
-      <Container className="min-h-[60vh] py-16">
-        <p role="status">Loading product…</p>
-      </Container>
-    );
-  }
-
-  if (!product?.variants?.length) return <NotFound />;
-  return <ProductView product={product} />;
+  return <ProductView product={product.data} related={related} />;
 }
 
-function ProductView({ product }) {
+function ProductView({ product, related }) {
+  const { data: categories = [] } = useCategories();
   const { pathname, search, hash, state } = useLocation();
   const navigate = useNavigate();
   const params = new URLSearchParams(search);
@@ -155,7 +125,7 @@ function ProductView({ product }) {
         dimensions={dimensions}
       />
 
-      <RelatedProducts product={product} />
+      <RelatedProducts product={product} state={related} />
     </Container>
   );
 }

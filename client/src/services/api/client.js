@@ -1,0 +1,50 @@
+import axios from "axios";
+
+// Vite supplies the browser value. The standalone Node check uses --env-file.
+const url = import.meta.env?.VITE_API_URL ?? globalThis.process?.env?.VITE_API_URL;
+if (!url || !URL.canParse(url) || !/^https?:\/\//i.test(url)) {
+  throw new Error("Set VITE_API_URL to the Oakly API base URL in client/.env.");
+}
+
+const http = axios.create({
+  baseURL: url.replace(/\/+$/, ""),
+  timeout: 15000,
+  headers: { Accept: "application/json" },
+});
+
+export class ApiError extends Error {
+  constructor(message, code, status = 0) {
+    super(message);
+    this.name = "ApiError";
+    this.code = code;
+    this.status = status;
+  }
+}
+
+export function isCanceled(error) {
+  return axios.isCancel(error) || error?.name === "AbortError";
+}
+
+export async function request(path, options = {}) {
+  try {
+    const { data: body } = await http.request({ ...options, url: path });
+    if (body?.success !== true || body.data == null) {
+      throw new ApiError("Unexpected response from Oakly.", "INVALID_RESPONSE");
+    }
+    return body;
+  } catch (error) {
+    if (isCanceled(error) || !axios.isAxiosError(error)) throw error;
+    if (error.response) {
+      const { data, status } = error.response;
+      throw new ApiError(
+        data?.error?.message ?? "Oakly could not complete this request.",
+        data?.error?.code ?? "HTTP_ERROR",
+        status
+      );
+    }
+    if (["ECONNABORTED", "ETIMEDOUT"].includes(error.code)) {
+      throw new ApiError("The request timed out. Please retry.", "TIMEOUT");
+    }
+    throw new ApiError("Could not reach Oakly. Please retry.", "NETWORK_ERROR");
+  }
+}

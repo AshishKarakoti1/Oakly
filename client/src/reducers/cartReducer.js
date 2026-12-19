@@ -1,7 +1,12 @@
-import { resolveShoppingItem } from "../services/shopping.js";
+import { reconcileStock, selectionKey } from "../services/guestSelections.js";
 
 export function cartReducer(items, action) {
   const { type, productId, variantId, quantity } = action;
+  if (type === "reconcile") {
+    const rows = items.map((item) => action.data.get(selectionKey(item)));
+    if (rows.some((row) => !row)) return items;
+    return reconcileStock(items, rows);
+  }
   const current = items.find(
     (item) => item.productId === productId && item.variantId === variantId
   );
@@ -14,12 +19,11 @@ export function cartReducer(items, action) {
   if (type === "setQuantity" && !current) return items;
   if (!Number.isSafeInteger(quantity) || quantity < 1) return items;
 
-  const match = resolveShoppingItem({ productId, variantId });
-  if (!match) return items;
+  if (!Number.isSafeInteger(action.stock) || action.stock < 1) return items;
 
   // Check the latest reducer state, including earlier queued additions.
   const next = type === "add" ? (current?.quantity ?? 0) + quantity : quantity;
-  if (next > match.variant.stock || next === current?.quantity) return items;
+  if (next > action.stock || next === current?.quantity) return items;
 
   if (!current) return [...items, { productId, variantId, quantity: next }];
   return items.map((item) =>
@@ -27,20 +31,28 @@ export function cartReducer(items, action) {
   );
 }
 
-export function getCartSummary(items) {
+export function getCartSummary(items, resolve) {
   const lines = [];
   let itemCount = 0;
   let subtotal = 0;
 
   for (const item of items) {
-    const match = resolveShoppingItem(item);
-    if (!match) continue;
+    itemCount += item.quantity;
+    const match = resolve(item);
+    if (match?.status === "unavailable") {
+      lines.push({ ...item, unresolved: true, status: "unavailable" });
+      continue;
+    }
+    if (!match) {
+      lines.push({ ...item, unresolved: true });
+      subtotal = null;
+      continue;
+    }
 
     const available = match.variant.stock >= item.quantity;
     const lineTotal = available ? match.price * item.quantity : 0;
     lines.push({ ...item, ...match, available, lineTotal });
-    itemCount += item.quantity;
-    subtotal += lineTotal;
+    if (subtotal !== null) subtotal += lineTotal;
   }
 
   return { lines, itemCount, subtotal };

@@ -2,8 +2,8 @@ import { describeVariant, getVariantPrice } from "../../services/products.js";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { PiX } from "react-icons/pi";
-import { categories } from "../../data/categories";
-import { getCatalogue, readFilters } from "../../services/catalogue";
+import { useCategories, useListing } from "../../hooks/useCatalogue";
+import RequestStatus from "./RequestStatus";
 import { formatPrice } from "../../utils/formatPrice";
 import Container from "../layout/Container";
 import StoreImage from "../common/StoreImage";
@@ -15,7 +15,11 @@ export default function SearchOverlay({ onClose }) {
   const [value, setValue] = useState(params.get("q") ?? "");
   const query = value.trim();
   const search = new URLSearchParams({ q: query });
-  const matches = query ? getCatalogue({ filters: readFilters(search) }) : [];
+  const groups = useCategories();
+  const categories = groups.data ?? [];
+  const results = useListing(query ? { filters: { query }, limit: 6 } : null, 250);
+  const matches = results.data?.data ?? [];
+  const total = results.data?.meta.total;
 
   useLayoutEffect(() => {
     const node = dialog.current;
@@ -57,13 +61,18 @@ export default function SearchOverlay({ onClose }) {
         <p role="status" className="type-utility mb-5 mt-10 text-graphite">
           {!query
             ? "Shop by category"
-            : matches.length === 0
+            : results.loading || results.error ? null
+            : total === 0
               ? "No matches. Try a different term or browse a category."
-              : matches.length === 1
+              : total === 1
                 ? "1 product"
-                : matches.length + " products"}
+                : total + " products"}
         </p>
-        {!query || matches.length === 0 ? (
+        {results.loading || results.error ? (
+          <RequestStatus state={results} label="search results" />
+        ) : (!query || !matches.length) && !groups.data ? (
+          <RequestStatus state={groups} label="categories" />
+        ) : !query || matches.length === 0 ? (
           <div className="flex flex-wrap gap-x-8 gap-y-4">
             {categories.map(({ slug, name }) => (
               <Link

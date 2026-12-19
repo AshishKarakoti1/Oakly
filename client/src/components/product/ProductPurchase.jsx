@@ -18,7 +18,7 @@ export default function ProductPurchase({ productId, variant, price }) {
 
   function handleAdd(event) {
     if (quantity < 1 || quantity > remaining) return;
-    addToCart(productId, variant.id, quantity);
+    addToCart(productId, variant, quantity);
     setRequested(1);
     openCart(event.currentTarget);
   }

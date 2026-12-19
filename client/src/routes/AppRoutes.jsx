@@ -1,14 +1,16 @@
+import { lazy } from "react";
 import { Routes, Route } from "react-router-dom";
 
 import MainLayout from "../layouts/MainLayout";
 
-import ProductDetails from "../pages/ProductDetails";
 import Home from "../pages/Home";
-import Wishlist from "../pages/Wishlist";
-import Cart from "../pages/Cart";
-import Catalogue from "../pages/Catalogue";
 import PlaceholderPage from "../pages/PlaceholderPage";
 import NotFound from "../pages/NotFound";
+
+const Catalogue = lazy(() => import("../pages/Catalogue"));
+const ProductDetails = lazy(() => import("../pages/ProductDetails"));
+const Cart = lazy(() => import("../pages/Cart"));
+const Wishlist = lazy(() => import("../pages/Wishlist"));
 
 const AppRoutes = () => {
   return (

@@ -64,7 +64,7 @@ export default function CartDrawer({ opener, onClose }) {
           ) : (
             <ul className="divide-y divide-warm-grey">
               {lines.map((line) => (
-                <CartItem key={line.variantId} line={line} />
+                <CartItem key={line.productId + ":" + line.variantId} line={line} />
               ))}
             </ul>
           )}

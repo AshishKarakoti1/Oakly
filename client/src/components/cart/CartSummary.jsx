@@ -1,16 +1,18 @@
+import RequestStatus from "../catalogue/RequestStatus";
 import { Link } from "react-router-dom";
 import { useCart } from "../../hooks/useCart";
 import { formatPrice } from "../../utils/formatPrice";
 
 export default function CartSummary({ onClose }) {
-  const { subtotal, itemCount } = useCart();
+  const { subtotal, itemCount, resolution } = useCart();
 
   return (
     <>
+      <RequestStatus state={resolution} label="prices and availability" />
       <div className="flex justify-between text-lg font-medium" role="status" aria-atomic="true">
         <span className="sr-only">{itemCount} in cart. </span>
         <span>Subtotal</span>
-        <span className="tabular-nums">{formatPrice(subtotal)}</span>
+        <span className="tabular-nums">{subtotal === null ? "Pending" : formatPrice(subtotal)}</span>
       </div>
       <button type="button" disabled
         className="mt-3 min-h-12 w-full cursor-not-allowed bg-limestone px-4 text-graphite">

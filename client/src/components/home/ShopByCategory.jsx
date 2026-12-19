@@ -4,9 +4,17 @@ import { PiArrowLeft, PiArrowRight } from "react-icons/pi";
 import Section from "../layout/Section";
 import CategoryCard from "../common/CategoryCard";
 
-import { homeCategories } from "../../data/home";
+import RequestStatus from "../catalogue/RequestStatus";
+import { useCategories } from "../../hooks/useCatalogue";
+import { homeCategories as featured } from "../../data/home";
 
 const ShopByCategory = () => {
+  const state = useCategories();
+  // Keep the editorial order and placeholders, using live headings and links.
+  const homeCategories = featured.flatMap((card) => {
+    const category = state.data?.find((item) => card.path === "/shop/" + item.slug);
+    return category ? [{ ...card, path: "/shop/" + category.slug, label: category.title }] : [];
+  });
   const sliderRef = useRef(null);
 
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -38,7 +46,7 @@ const ShopByCategory = () => {
 
       slider.removeEventListener("scroll", updateScrollState);
     };
-  }, []);
+  }, [homeCategories.length]);
 
   const scrollCategories = (direction) => {
     const slider = sliderRef.current;
@@ -103,7 +111,9 @@ const ShopByCategory = () => {
         </div>
       </div>
 
-      {/* Category Slider */}
+      {!homeCategories.length && (
+        <RequestStatus state={state} label="categories" empty="No categories available." />
+      )}
 
       <ul
         ref={sliderRef}

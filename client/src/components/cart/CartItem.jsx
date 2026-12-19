@@ -8,16 +8,31 @@ import QuantitySelector from "../product/QuantitySelector";
 export default function CartItem({ line }) {
   const { setQuantity, removeFromCart } = useCart();
   const { product, variant, quantity, available, lineTotal } = line;
-  const configuration = describeVariant(variant);
-  const name = product.name + ", " + configuration;
-
   function handleRemove(event) {
     const row = event.currentTarget.closest("li");
     const neighbor = row.nextElementSibling ?? row.previousElementSibling;
-    const target = neighbor?.querySelector("a") ?? row.closest("[data-cart-list]");
+    const target = neighbor?.querySelector("a, button") ?? row.closest("[data-cart-list]");
     target?.focus({ preventScroll: !neighbor });
-    removeFromCart(product.id, variant.id);
+    removeFromCart(line.productId, line.variantId);
   }
+
+  if (line.unresolved) {
+    return (
+      <li className="py-5">
+        <p className="type-product break-words">{line.variantId}</p>
+        <p className="mt-2 text-sm text-graphite">
+          {line.status === "unavailable" && "Unavailable. Excluded from subtotal. "}Quantity: {quantity}.
+        </p>
+        <button type="button" onClick={handleRemove} aria-label={"Remove " + line.variantId}
+          className="min-h-11 text-sm underline underline-offset-4">
+          Remove
+        </button>
+      </li>
+    );
+  }
+
+  const configuration = describeVariant(variant);
+  const name = product.name + ", " + configuration;
 
   return (
     <li className="flex gap-3 py-5 md:gap-4 md:py-6">

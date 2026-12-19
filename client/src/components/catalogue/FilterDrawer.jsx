@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { PiX, PiPlus, PiMinus } from "react-icons/pi";
-import { categories } from "../../data/categories";
-import { getCatalogue, readFilters } from "../../services/catalogue";
+import { useCategories, useListing } from "../../hooks/useCatalogue";
+
+import { readFilters } from "../../services/catalogueFilters";
 import { changeFilter, clearFilters, colors, materials, prices, priceLabel } from "./filterOptions";
 
 function Group({ title, children }) {
@@ -35,7 +36,11 @@ export default function FilterDrawer({ params, category, subcategory, onClose, o
   const [section, setSection] = useState(subcategory ?? category);
   const filters = readFilters(draft);
   const child = section === subcategory ? subcategory : undefined;
-  const count = getCatalogue({ category: child ? category : section, subcategory: child, filters }).length;
+  const categories = useCategories().data;
+  const preview = useListing({
+    category: child ? category : section, subcategory: child, filters, limit: 1,
+  }, 180);
+  const count = preview.data?.meta.total;
   const { minPrice, maxPrice } = filters;
   const ranges = [...prices];
   if (!prices.some(([min, max]) => min === minPrice && max === maxPrice)) {
@@ -110,7 +115,7 @@ export default function FilterDrawer({ params, category, subcategory, onClose, o
           <button type="button" className="min-h-12 flex-1 bg-ink px-2 text-ivory hover:bg-graphite"
             onClick={() => onApply(draft, child ?? section)}>
             <span aria-live="polite" aria-atomic="true">
-              Show {count} {count === 1 ? "product" : "products"}
+              {count == null ? "Apply filters" : "Show " + count + (count === 1 ? " product" : " products")}
             </span>
           </button>
         </div>

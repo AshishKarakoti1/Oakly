@@ -1,5 +1,3 @@
-import { resolveShoppingItem } from "../services/shopping.js";
-
 export function wishlistReducer(items, action) {
   const { type, productId, variantId } = action;
   const current = items.find(
@@ -11,7 +9,7 @@ export function wishlistReducer(items, action) {
   }
 
   if (type !== "toggle" && type !== "add") return items;
-  if (current || !resolveShoppingItem({ productId, variantId })) return items;
+  if (current || !productId || !variantId) return items;
 
   // Sold-out configurations can still be saved.
   return [...items, { productId, variantId }];
