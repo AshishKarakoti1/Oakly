@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
@@ -5,6 +6,7 @@ import { z } from "zod";
 import { validate } from "../src/middleware/validate.js";
 
 process.env.NODE_ENV = "test";
+process.env.JWT_SECRET = randomBytes(32).toString("hex");
 process.env.PORT = "5000";
 process.env.CLIENT_ORIGIN = "http://localhost:5173";
 process.env.MONGODB_URI = "mongodb://127.0.0.1/oakly_test";

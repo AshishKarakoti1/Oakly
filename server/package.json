@@ -12,9 +12,13 @@
     "seed:verify": "node --env-file=.env seeds/seed.js verify"
   },
   "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "express": "^5.1.0",
+    "express-rate-limit": "^8.7.6",
     "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.0.0",
     "zod": "^4.0.0"
   }

@@ -35,11 +35,14 @@ export async function findVariant(variantId) {
   return match;
 }
 
-export async function resolveItems(items) {
+export async function resolveItems(items, { rejectMismatch = false } = {}) {
   const matches = await lookup(items.map((item) => item.variantId));
   // Preserve input order and duplicates. Never substitute a different configuration.
   return items.map(({ productId, variantId }) => {
     const match = matches.get(variantId);
+    if (rejectMismatch && match && match.productId !== productId) {
+      throw new AppError(400, "INVALID_CONFIGURATION", "Variant does not belong to this product.");
+    }
     return match?.productId === productId
       ? match
       : { productId, variantId, status: "unavailable" };

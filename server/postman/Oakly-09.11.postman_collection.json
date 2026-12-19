@@ -1,0 +1,2979 @@
+{
+  "info": {
+    "name": "Oakly 09.11 - Authentication and shopping",
+    "description": "Local development only. Run all folders in order, one iteration. Uses the disposable ashish@example.com account. Requires empty account lists and at least three oatmeal sofas. Temporarily edits the name and shopping lists, restores them on completion and leaves a migration receipt. Never enter real passwords.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Disposable account",
+      "item": [
+        {
+          "name": "Register disposable customer or keep existing account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Registration accepted\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Registration does not sign in\",()=>pm.expect(pm.response.headers.has(\"Set-Cookie\")).to.equal(false));",
+                  "pm.test(\"Generic message only\",()=>pm.expect(Object.keys(pm.response.json().data)).to.eql([\"message\"]));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Ashish\",\n  \"lastName\": \"Karakoti\",\n  \"email\": \"ashish@example.com\",\n  \"password\": \"Oakly Test Account 2026!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/register",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01 - Authentication security",
+      "description": "Run in order with cookies enabled.",
+      "item": [
+        {
+          "name": "1 - Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const pair = (pm.response.headers.get(\"Set-Cookie\") || \"\").split(\";\")[0];",
+                  "const issued = /^oakly_session=.+/.test(pair);",
+                  "pm.test(\"Login returned oakly_session\", () => pm.expect(issued).to.equal(true));",
+                  "pm.test(\"Expected customer returned\", () => pm.expect(pm.response.json().data.user.email).to.equal(\"ashish@example.com\"));",
+                  "pm.test(\"Private response\",()=>pm.expect(pm.response.headers.get(\"Cache-Control\")).to.equal(\"no-store\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ashish@example.com\",\n  \"password\": \"Oakly Test Account 2026!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2 - Missing write header",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\",()=>pm.response.to.have.status(403));",
+                  "pm.test(\"Expected rejection\",()=>pm.expect(pm.response.json().error.code).to.equal(\"REQUEST_REJECTED\"));",
+                  "pm.test(\"No cookie change\",()=>pm.expect(pm.response.headers.has(\"Set-Cookie\")).to.equal(false));",
+                  "pm.test(\"Private response\",()=>pm.expect(pm.response.headers.get(\"Cache-Control\")).to.equal(\"no-store\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/logout",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3 - Untrusted origin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\",()=>pm.response.to.have.status(403));",
+                  "pm.test(\"Expected rejection\",()=>pm.expect(pm.response.json().error.code).to.equal(\"REQUEST_REJECTED\"));",
+                  "pm.test(\"No cookie change\",()=>pm.expect(pm.response.headers.has(\"Set-Cookie\")).to.equal(false));",
+                  "pm.test(\"Private response\",()=>pm.expect(pm.response.headers.get(\"Cache-Control\")).to.equal(\"no-store\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "https://other.example.org"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/logout",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4 - Unsupported content type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 415\",()=>pm.response.to.have.status(415));",
+                  "pm.test(\"Expected rejection\",()=>pm.expect(pm.response.json().error.code).to.equal(\"JSON_REQUIRED\"));",
+                  "pm.test(\"No cookie change\",()=>pm.expect(pm.response.headers.has(\"Set-Cookie\")).to.equal(false));",
+                  "pm.test(\"Private response\",()=>pm.expect(pm.response.headers.get(\"Cache-Control\")).to.equal(\"no-store\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/logout",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5 - Malformed JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Expected rejection\",()=>pm.expect(pm.response.json().error.code).to.equal(\"INVALID_JSON\"));",
+                  "pm.test(\"No cookie change\",()=>pm.expect(pm.response.headers.has(\"Set-Cookie\")).to.equal(false));",
+                  "pm.test(\"Private response\",()=>pm.expect(pm.response.headers.get(\"Cache-Control\")).to.equal(\"no-store\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/logout",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6 - Verify session survived rejected writes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Cookie jar contains oakly_session\", () => pm.expect(pm.cookies.has(\"oakly_session\")).to.equal(true));",
+                  "pm.test(\"Expected customer returned\", () => pm.expect(pm.response.json().data.user.email).to.equal(\"ashish@example.com\"));",
+                  "pm.test(\"Private response\",()=>pm.expect(pm.response.headers.get(\"Cache-Control\")).to.equal(\"no-store\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7 - Sign out",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Server clears the cookie\", () => pm.expect((pm.response.headers.get(\"Set-Cookie\") || \"\").startsWith(\"oakly_session=;\")).to.equal(true));",
+                  "pm.test(\"Private response\",()=>pm.expect(pm.response.headers.get(\"Cache-Control\")).to.equal(\"no-store\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/logout",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "8 - Verify signed out",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Cookie jar does not contain oakly_session\", () => pm.expect(pm.cookies.has(\"oakly_session\")).to.equal(false));",
+                  "pm.test(\"Session rejected\", () => pm.expect(pm.response.json().error.code).to.equal(\"UNAUTHENTICATED\"));",
+                  "pm.test(\"Private response\",()=>pm.expect(pm.response.headers.get(\"Cache-Control\")).to.equal(\"no-store\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Session revocation regression",
+      "description": "Run as one folder. The session cookie is kept only in a temporary run variable. The last request checks revocation.",
+      "item": [
+        {
+          "name": "1 - Login",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.unset(\"oaklyRunCookie\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const pair = (pm.response.headers.get(\"Set-Cookie\") || \"\").split(\";\")[0];",
+                  "const issued = /^oakly_session=.+/.test(pair);",
+                  "pm.test(\"Login returned oakly_session\", () => pm.expect(issued).to.equal(true));",
+                  "if (issued) pm.variables.set(\"oaklyRunCookie\", pair);",
+                  "pm.test(\"Expected customer returned\", () => pm.expect(pm.response.json().data.user.email).to.equal(\"ashish@example.com\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ashish@example.com\",\n  \"password\": \"Oakly Test Account 2026!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2 - Current user",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const pair = pm.variables.get(\"oaklyRunCookie\");",
+                  "if (!pair) throw new Error(\"Run the entire folder starting with Login.\");",
+                  "pm.request.headers.upsert({key:\"Cookie\",value:pair});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Expected customer returned\", () => pm.expect(pm.response.json().data.user.email).to.equal(\"ashish@example.com\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3 - Logout",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const pair = pm.variables.get(\"oaklyRunCookie\");",
+                  "if (!pair) throw new Error(\"Run the entire folder starting with Login.\");",
+                  "pm.request.headers.upsert({key:\"Cookie\",value:pair});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Server clears the cookie\", () => pm.expect((pm.response.headers.get(\"Set-Cookie\") || \"\").startsWith(\"oakly_session=;\")).to.equal(true));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/logout",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4 - Revoked session returns 401",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const pair = pm.variables.get(\"oaklyRunCookie\");",
+                  "if (!pair) throw new Error(\"Run the entire folder starting with Login.\");",
+                  "pm.request.headers.upsert({key:\"Cookie\",value:pair});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Session rejected\", () => pm.expect(pm.response.json().error.code).to.equal(\"UNAUTHENTICATED\"));",
+                  "pm.variables.unset(\"oaklyRunCookie\");"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Profile",
+      "item": [
+        {
+          "name": "1 - Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const pair = (pm.response.headers.get(\"Set-Cookie\") || \"\").split(\";\")[0];",
+                  "const issued = /^oakly_session=.+/.test(pair);",
+                  "pm.test(\"Login returned oakly_session\", () => pm.expect(issued).to.equal(true));",
+                  "pm.test(\"Expected customer returned\", () => pm.expect(pm.response.json().data.user.email).to.equal(\"ashish@example.com\"));",
+                  "const user = pm.response.json().data.user;",
+                  "if (user.email === \"ashish@example.com\" && user.role === \"customer\") pm.variables.set(\"savedName\", JSON.stringify({firstName:user.firstName}));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ashish@example.com\",\n  \"password\": \"Oakly Test Account 2026!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2 - Update first name",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"savedName\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Profile name\",()=>pm.expect(pm.response.json().data.user.firstName).to.equal(\"Oakly Test\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstName\":\" Oakly Test \"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/users/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3 - Read updated name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Cookie jar contains oakly_session\", () => pm.expect(pm.cookies.has(\"oakly_session\")).to.equal(true));",
+                  "pm.test(\"Expected customer returned\", () => pm.expect(pm.response.json().data.user.email).to.equal(\"ashish@example.com\"));",
+                  "pm.test(\"Persisted name\",()=>pm.expect(pm.response.json().data.user.firstName).to.equal(\"Oakly Test\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4 - Reject role changes",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"savedName\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Expected error\",()=>pm.expect(pm.response.json().error.code).to.equal(\"VALIDATION_ERROR\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role\":\"customer\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/users/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5 - Reject email edits",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"savedName\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Expected error\",()=>pm.expect(pm.response.json().error.code).to.equal(\"VALIDATION_ERROR\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"ashish@example.com\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/users/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6 - Restore original first name",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"savedName\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Profile name\",()=>pm.expect(pm.response.json().data.user.firstName).to.equal(JSON.parse(pm.variables.get(\"savedName\")).firstName));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{savedName}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/users/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7 - Verify restoration",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Cookie jar contains oakly_session\", () => pm.expect(pm.cookies.has(\"oakly_session\")).to.equal(true));",
+                  "pm.test(\"Expected customer returned\", () => pm.expect(pm.response.json().data.user.email).to.equal(\"ashish@example.com\"));",
+                  "pm.test(\"Persisted name\",()=>pm.expect(pm.response.json().data.user.firstName).to.equal(JSON.parse(pm.variables.get(\"savedName\")).firstName));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "8 - Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Server clears the cookie\", () => pm.expect((pm.response.headers.get(\"Set-Cookie\") || \"\").startsWith(\"oakly_session=;\")).to.equal(true));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/logout",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "9 - Reject signed-out changes",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"savedName\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));",
+                  "pm.test(\"Expected error\",()=>pm.expect(pm.response.json().error.code).to.equal(\"UNAUTHENTICATED\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"firstName\":\"Test\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/users/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Account shopping",
+      "item": [
+        {
+          "name": "1 - Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const pair = (pm.response.headers.get(\"Set-Cookie\") || \"\").split(\";\")[0];",
+                  "const issued = /^oakly_session=.+/.test(pair);",
+                  "pm.test(\"Login returned oakly_session\", () => pm.expect(issued).to.equal(true));",
+                  "pm.test(\"Expected customer returned\", () => pm.expect(pm.response.json().data.user.email).to.equal(\"ashish@example.com\"));",
+                  "pm.variables.set(\"ready909\", false);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ashish@example.com\",\n  \"password\": \"Oakly Test Account 2026!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2 - Read account and protect existing lines",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "const snapshot = result.data;",
+                  "const line = i => i.variantId === \"forma-sofa-oatmeal\";",
+                  "if(snapshot) pm.variables.set(\"rev909\",snapshot.revision);",
+                  "const safe = !!snapshot && !snapshot.cart.some(line) && !snapshot.wishlist.some(line);",
+                  "pm.variables.set(\"ready909\",safe);",
+                  "pm.test(\"Test configuration unused\",()=>pm.expect(safe).to.equal(true));",
+                  "if(snapshot) pm.variables.set(\"before909\",JSON.stringify([snapshot.cart,snapshot.wishlist]));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/v1/shopping",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "shopping"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3 - Add to cart",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (String(pm.variables.get(\"ready909\")) !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "const snapshot = result.data;",
+                  "const line = i => i.variantId === \"forma-sofa-oatmeal\";",
+                  "if(snapshot) pm.variables.set(\"rev909\",snapshot.revision);",
+                  "pm.test(\"Expected quantity\",()=>pm.expect(snapshot.cart.find(line).quantity).to.equal(1));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"productId\":\"prd-001\",\"revision\":{{rev909}},\"quantity\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/shopping/cart/items/forma-sofa-oatmeal",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "shopping",
+                "cart",
+                "items",
+                "forma-sofa-oatmeal"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4 - Set quantity",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (String(pm.variables.get(\"ready909\")) !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "const snapshot = result.data;",
+                  "const line = i => i.variantId === \"forma-sofa-oatmeal\";",
+                  "if(snapshot) pm.variables.set(\"rev909\",snapshot.revision);",
+                  "pm.test(\"Expected quantity\",()=>pm.expect(snapshot.cart.find(line).quantity).to.equal(2));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"productId\":\"prd-001\",\"revision\":{{rev909}},\"quantity\":2}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/shopping/cart/items/forma-sofa-oatmeal",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "shopping",
+                "cart",
+                "items",
+                "forma-sofa-oatmeal"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5 - Reject stale revision",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (String(pm.variables.get(\"ready909\")) !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\",()=>pm.response.to.have.status(409));",
+                  "const result = pm.response.json();",
+                  "const snapshot = result.data;",
+                  "const line = i => i.variantId === \"forma-sofa-oatmeal\";",
+                  "pm.test(\"Conflict\",()=>pm.expect(result.error.code).to.equal(\"SHOPPING_CONFLICT\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"productId\":\"prd-001\",\"revision\":0,\"quantity\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/shopping/cart/items/forma-sofa-oatmeal",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "shopping",
+                "cart",
+                "items",
+                "forma-sofa-oatmeal"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6 - Reject excess stock",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (String(pm.variables.get(\"ready909\")) !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\",()=>pm.response.to.have.status(409));",
+                  "const result = pm.response.json();",
+                  "const snapshot = result.data;",
+                  "const line = i => i.variantId === \"forma-sofa-oatmeal\";",
+                  "pm.test(\"Stock checked\",()=>pm.expect(result.error.code).to.equal(\"INSUFFICIENT_STOCK\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"productId\":\"prd-001\",\"revision\":{{rev909}},\"quantity\":999999}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/shopping/cart/items/forma-sofa-oatmeal",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "shopping",
+                "cart",
+                "items",
+                "forma-sofa-oatmeal"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7 - Save to wishlist",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (String(pm.variables.get(\"ready909\")) !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "const snapshot = result.data;",
+                  "const line = i => i.variantId === \"forma-sofa-oatmeal\";",
+                  "if(snapshot) pm.variables.set(\"rev909\",snapshot.revision);",
+                  "pm.test(\"Saved\",()=>pm.expect(snapshot.wishlist.some(line)).to.equal(true));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"productId\":\"prd-001\",\"revision\":{{rev909}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/shopping/wishlist/items/forma-sofa-oatmeal",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "shopping",
+                "wishlist",
+                "items",
+                "forma-sofa-oatmeal"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "8 - Repeat wishlist save",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (String(pm.variables.get(\"ready909\")) !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "const snapshot = result.data;",
+                  "const line = i => i.variantId === \"forma-sofa-oatmeal\";",
+                  "if(snapshot) pm.variables.set(\"rev909\",snapshot.revision);",
+                  "pm.test(\"No duplicates\",()=>pm.expect(snapshot.wishlist.filter(line).length).to.equal(1));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"productId\":\"prd-001\",\"revision\":{{rev909}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/shopping/wishlist/items/forma-sofa-oatmeal",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "shopping",
+                "wishlist",
+                "items",
+                "forma-sofa-oatmeal"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "9 - Remove cart item",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (String(pm.variables.get(\"ready909\")) !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "const snapshot = result.data;",
+                  "const line = i => i.variantId === \"forma-sofa-oatmeal\";",
+                  "if(snapshot) pm.variables.set(\"rev909\",snapshot.revision);",
+                  "pm.test(\"Removed\",()=>pm.expect(snapshot.cart.some(line)).to.equal(false));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"productId\":\"prd-001\",\"revision\":{{rev909}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/shopping/cart/items/forma-sofa-oatmeal",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "shopping",
+                "cart",
+                "items",
+                "forma-sofa-oatmeal"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10 - Remove saved item",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (String(pm.variables.get(\"ready909\")) !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "const snapshot = result.data;",
+                  "const line = i => i.variantId === \"forma-sofa-oatmeal\";",
+                  "if(snapshot) pm.variables.set(\"rev909\",snapshot.revision);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"productId\":\"prd-001\",\"revision\":{{rev909}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/shopping/wishlist/items/forma-sofa-oatmeal",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "shopping",
+                "wishlist",
+                "items",
+                "forma-sofa-oatmeal"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "11 - Verify original lists",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "const snapshot = result.data;",
+                  "const line = i => i.variantId === \"forma-sofa-oatmeal\";",
+                  "if(snapshot) pm.variables.set(\"rev909\",snapshot.revision);",
+                  "pm.test(\"Both lists restored\",()=>pm.expect([snapshot.cart,snapshot.wishlist]).to.eql(JSON.parse(pm.variables.get(\"before909\"))));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/v1/shopping",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "shopping"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "12 - Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Server clears the cookie\", () => pm.expect((pm.response.headers.get(\"Set-Cookie\") || \"\").startsWith(\"oakly_session=;\")).to.equal(true));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/logout",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "13 - Signed out",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));",
+                  "const result = pm.response.json();",
+                  "const snapshot = result.data;",
+                  "const line = i => i.variantId === \"forma-sofa-oatmeal\";"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/v1/shopping",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "shopping"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Guest migration",
+      "item": [
+        {
+          "name": "1 - Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const pair = (pm.response.headers.get(\"Set-Cookie\") || \"\").split(\";\")[0];",
+                  "const issued = /^oakly_session=.+/.test(pair);",
+                  "pm.test(\"Login returned oakly_session\", () => pm.expect(issued).to.equal(true));",
+                  "pm.test(\"Expected customer returned\", () => pm.expect(pm.response.json().data.user.email).to.equal(\"ashish@example.com\"));",
+                  "pm.variables.set(\"ready909\", false);",
+                  "pm.variables.set(\"acct\",pm.response.json().data.user.id);",
+                  "pm.variables.set(\"mid\", Date.now()+\":\"+pm.variables.replaceIn(\"{{$guid}}\").toLowerCase());"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ashish@example.com\",\n  \"password\": \"Oakly Test Account 2026!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2 - Read account and protect existing lines",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "const snapshot = result.data;",
+                  "const line = i => i.variantId === \"forma-sofa-oatmeal\";",
+                  "if(snapshot) pm.variables.set(\"rev909\",snapshot.revision);",
+                  "const safe = !!snapshot && !snapshot.cart.some(line) && !snapshot.wishlist.some(line);",
+                  "pm.variables.set(\"ready909\",safe);",
+                  "pm.test(\"Test configuration unused\",()=>pm.expect(safe).to.equal(true));",
+                  "if(snapshot) pm.variables.set(\"before909\",JSON.stringify([snapshot.cart,snapshot.wishlist]));",
+                  "pm.variables.set(\"ready909\",snapshot.cart.length===0 && snapshot.wishlist.length===0);",
+                  "pm.test(\"Disposable account is empty\",()=>pm.expect(String(pm.variables.get(\"ready909\"))).to.equal(\"true\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/v1/shopping",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "shopping"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3 - Add to cart",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (String(pm.variables.get(\"ready909\")) !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "const snapshot = result.data;",
+                  "const line = i => i.variantId === \"forma-sofa-oatmeal\";",
+                  "if(snapshot) pm.variables.set(\"rev909\",snapshot.revision);",
+                  "pm.test(\"Expected quantity\",()=>pm.expect(snapshot.cart.find(line).quantity).to.equal(1));",
+                  "pm.variables.set(\"originalRev\",snapshot.revision);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"productId\":\"prd-001\",\"revision\":{{rev909}},\"quantity\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/shopping/cart/items/forma-sofa-oatmeal",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "shopping",
+                "cart",
+                "items",
+                "forma-sofa-oatmeal"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "4 - Merge guest selections",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (String(pm.variables.get(\"ready909\")) !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const snapshot=pm.response.json().data;",
+                  "pm.test(\"Retry flag\",()=>pm.expect(snapshot.replayed).to.equal(false));",
+                  "pm.test(\"Single cart increment\",()=>pm.expect(snapshot.cart[0].quantity).to.equal(3));",
+                  "pm.test(\"Single saved entry\",()=>pm.expect(snapshot.wishlist.length).to.equal(1));",
+                  "pm.test(\"Only one revision\",()=>pm.expect(snapshot.revision).to.equal(Number(pm.variables.get(\"originalRev\"))+1));",
+                  "pm.variables.set(\"rev909\",snapshot.revision);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"migrationId\":\"{{mid}}\",\"accountId\":\"{{acct}}\",\"revision\":{{originalRev}},\"cart\":[{\"productId\":\"prd-001\",\"variantId\":\"forma-sofa-oatmeal\",\"quantity\":2}],\"wishlist\":[{\"productId\":\"prd-001\",\"variantId\":\"forma-sofa-oatmeal\"},{\"productId\":\"prd-001\",\"variantId\":\"forma-sofa-oatmeal\"}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/shopping/merge",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "shopping",
+                "merge"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "5 - Retry original snapshot",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (String(pm.variables.get(\"ready909\")) !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const snapshot=pm.response.json().data;",
+                  "pm.test(\"Retry flag\",()=>pm.expect(snapshot.replayed).to.equal(true));",
+                  "pm.test(\"Single cart increment\",()=>pm.expect(snapshot.cart[0].quantity).to.equal(3));",
+                  "pm.test(\"Single saved entry\",()=>pm.expect(snapshot.wishlist.length).to.equal(1));",
+                  "pm.test(\"Only one revision\",()=>pm.expect(snapshot.revision).to.equal(Number(pm.variables.get(\"originalRev\"))+1));",
+                  "pm.variables.set(\"rev909\",snapshot.revision);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"migrationId\":\"{{mid}}\",\"accountId\":\"{{acct}}\",\"revision\":{{originalRev}},\"cart\":[{\"productId\":\"prd-001\",\"variantId\":\"forma-sofa-oatmeal\",\"quantity\":2}],\"wishlist\":[{\"productId\":\"prd-001\",\"variantId\":\"forma-sofa-oatmeal\"},{\"productId\":\"prd-001\",\"variantId\":\"forma-sofa-oatmeal\"}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/shopping/merge",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "shopping",
+                "merge"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "6 - Reject changed snapshot",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (String(pm.variables.get(\"ready909\")) !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Changed payload rejected\",()=>pm.response.to.have.status(409));",
+                  "pm.test(\"Receipt mismatch\",()=>pm.expect(pm.response.json().error.code).to.equal(\"MIGRATION_MISMATCH\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"migrationId\":\"{{mid}}\",\"accountId\":\"{{acct}}\",\"revision\":{{originalRev}},\"cart\":[{\"productId\":\"prd-001\",\"variantId\":\"forma-sofa-oatmeal\",\"quantity\":3}],\"wishlist\":[{\"productId\":\"prd-001\",\"variantId\":\"forma-sofa-oatmeal\"},{\"productId\":\"prd-001\",\"variantId\":\"forma-sofa-oatmeal\"}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/shopping/merge",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "shopping",
+                "merge"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "7 - Remove cart item",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (String(pm.variables.get(\"ready909\")) !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "const snapshot = result.data;",
+                  "const line = i => i.variantId === \"forma-sofa-oatmeal\";",
+                  "if(snapshot) pm.variables.set(\"rev909\",snapshot.revision);",
+                  "pm.test(\"Removed\",()=>pm.expect(snapshot.cart.some(line)).to.equal(false));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"productId\":\"prd-001\",\"revision\":{{rev909}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/shopping/cart/items/forma-sofa-oatmeal",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "shopping",
+                "cart",
+                "items",
+                "forma-sofa-oatmeal"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "8 - Remove saved item",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (String(pm.variables.get(\"ready909\")) !== \"true\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "const snapshot = result.data;",
+                  "const line = i => i.variantId === \"forma-sofa-oatmeal\";",
+                  "if(snapshot) pm.variables.set(\"rev909\",snapshot.revision);"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"productId\":\"prd-001\",\"revision\":{{rev909}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/shopping/wishlist/items/forma-sofa-oatmeal",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "shopping",
+                "wishlist",
+                "items",
+                "forma-sofa-oatmeal"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "9 - Verify original lists",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "const snapshot = result.data;",
+                  "const line = i => i.variantId === \"forma-sofa-oatmeal\";",
+                  "if(snapshot) pm.variables.set(\"rev909\",snapshot.revision);",
+                  "pm.test(\"Both lists restored\",()=>pm.expect([snapshot.cart,snapshot.wishlist]).to.eql(JSON.parse(pm.variables.get(\"before909\"))));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "http://localhost:5000/api/v1/shopping",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "shopping"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "10 - Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Server clears the cookie\", () => pm.expect((pm.response.headers.get(\"Set-Cookie\") || \"\").startsWith(\"oakly_session=;\")).to.equal(true));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": false,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Oakly-Request",
+                "value": "1"
+              },
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:5000/api/v1/auth/logout",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "5000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

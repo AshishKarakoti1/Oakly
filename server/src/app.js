@@ -1,3 +1,4 @@
+import cookieParser from "cookie-parser";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -7,6 +8,9 @@ import AppError from "./utils/AppError.js";
 import { notFound } from "./middleware/notFound.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
+import authRoutes from './routes/auth.routes.js';
+import userRoutes from "./routes/user.routes.js";
+import shoppingRoutes from "./routes/shopping.routes.js";
 import catalogueRoutes from "./routes/catalogue.routes.js";
 
 const app = express();
@@ -14,9 +18,17 @@ const app = express();
 app.use(helmet({ strictTransportSecurity: env.NODE_ENV === "production" }));
 app.use(cors({
   origin: [env.CLIENT_ORIGIN],
-  methods: ["GET", "HEAD", "POST"],
-  allowedHeaders: ["Content-Type"],
+  credentials: true,
+  methods: ["GET", "HEAD", "POST", "PATCH", "PUT", "DELETE"],
+  allowedHeaders: ["Content-Type", "X-Oakly-Request"],
 }));
+// Cover parser errors as well as successful and rejected account requests.
+app.use(["/api/v1/auth", "/api/v1/users"], (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+}, express.json({ limit: "8kb" }));
+
+app.use(cookieParser());
 app.use(express.json({ limit: "100kb" }));
 
 app.get("/", (req, res) => {
@@ -36,9 +48,13 @@ app.get("/api/v1/ready", async (req, res) => {
   res.json({ success: true, data: { status: "ready" } });
 });
 
+app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/users", userRoutes);
+app.use("/api/v1/shopping", shoppingRoutes);
 app.use("/api/v1", catalogueRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
 
 export default app;
+
