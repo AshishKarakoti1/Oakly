@@ -47,10 +47,11 @@ export function getConfiguration(product, variant) {
     return { ...view, src: override?.src ?? fallback ?? view.src };
   });
 
+  const photos = gallery.filter(view => view.src);
   return {
     variant,
     price: getVariantPrice(product, variant),
     dimensions: variant.dimensions ?? product.dimensions,
-    gallery,
+    gallery: photos.length ? photos : gallery,
   };
 }

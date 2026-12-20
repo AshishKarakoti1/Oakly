@@ -42,7 +42,7 @@ const order = new Schema({
   shipping: { ...integer, immutable: true },
   total: { ...positive, immutable: true },
   paymentMethod: { ...text, enum: ["cod", "simulated"], immutable: true },
-  paymentStatus: { ...text, enum: ["pending", "paid"] },
+  paymentStatus: { ...text, enum: ["pending", "paid", "refunded", "voided"] },
   status: { ...text, enum: ["placed", "processing", "shipped", "delivered", "cancelled"], default: "placed" },
   idempotencyKey: {
     ...text, immutable: true, select: false, lowercase: true,

@@ -8,7 +8,7 @@ export async function findProductBySlug(slug) {
   const product = await Product.findOne({ slug, isActive: true })
     .select("id slug name category subcategory description details materials rooms " +
       "materialDetails careInstructions assembly delivery dimensions specifications " +
-      "gallery variants isBestseller createdAt -_id")
+      "gallery.id gallery.label gallery.src variants isBestseller createdAt -_id")
     .lean();
 
   if (!product) {

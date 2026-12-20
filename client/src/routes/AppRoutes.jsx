@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 
+import { sections } from "./admin";
 import AuthGate from "./AuthGate";
 import RouteBoundary from "../layouts/RouteBoundary";
 import MainLayout from "../layouts/MainLayout";
@@ -9,6 +10,7 @@ import Home from "../pages/Home";
 import PlaceholderPage from "../pages/PlaceholderPage";
 import NotFound from "../pages/NotFound";
 
+const AdminLayout = lazy(() => import("../layouts/AdminLayout"));
 const AccountLayout = lazy(() => import("../layouts/AccountLayout"));
 const AccountOverview = lazy(() => import("../pages/AccountOverview"));
 const AccountOrders = lazy(() => import("../pages/AccountOrders"));
@@ -26,6 +28,19 @@ const AppRoutes = () => {
   return (
     <Routes>
       <Route element={<AuthGate />}>
+        {[...sections,
+          { path: "orders/:orderId", title: "Order details", orderDetail: true },
+          { path: "products/new", title: "New product", editor: true },
+          { path: "products/:id/edit", title: "Edit product", editor: true },
+        ].map((section) => (
+          <Route key={section.title} path={section.path ? "admin/" + section.path : "admin"} element={
+            <RouteBoundary>
+              <Suspense fallback={<p className="px-page py-16" role="status">Opening admin...</p>}>
+                <AdminLayout section={section} />
+              </Suspense>
+            </RouteBoundary>
+          } />
+        ))}
         <Route path="checkout/success/:orderId" element={
           <RouteBoundary>
             <Suspense fallback={<p className="px-page py-16" role="status">Opening order...</p>}>
@@ -111,3 +126,5 @@ const AppRoutes = () => {
 };
 
 export default AppRoutes;
+
+

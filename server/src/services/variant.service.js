@@ -1,3 +1,4 @@
+import { withCardPhotos } from "./cardPhotos.js";
 import Product from "../models/Product.js";
 import AppError from "../utils/AppError.js";
 
@@ -9,12 +10,12 @@ async function lookup(ids, session) {
   const requested = new Set(ids);
   const query = Product.find({
     isActive: true, "variants.id": { $in: [...requested] },
-  }).select("id name slug variants -_id");
+  }).select("id name slug variants gallery.src -_id");
   if (session) query.session(session);
   const products = await query.lean();
 
   const matches = new Map();
-  for (const { variants, ...product } of products) {
+  for (const { variants, ...product } of products.map(withCardPhotos)) {
     for (const variant of variants) {
       if (!requested.has(variant.id)) continue;
       matches.set(variant.id, {

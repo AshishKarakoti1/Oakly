@@ -1,3 +1,4 @@
+import { withCardPhotos } from "./cardPhotos.js";
 import Product from "../models/Product.js";
 import AppError from "../utils/AppError.js";
 
@@ -43,7 +44,7 @@ function matchingVariants(q) {
 function toCard({ matches, ...product }) {
   const selected = matches.find((v) => v.stock > 0) ?? matches[0];
   return {
-    ...product,
+    ...withCardPhotos(product),
     matchingVariantIds: matches.map((v) => v.id),
     initialVariantId: selected.id,
     hasPriceRange: matches.some((v) => v.price !== product.startingPrice),
@@ -75,7 +76,7 @@ export async function listProducts(q) {
         { $project: {
           _id: 0, id: 1, slug: 1, name: 1, category: 1, subcategory: 1,
           materials: 1, rooms: 1, isBestseller: 1, createdAt: 1, description: 1,
-          variants: 1, matches: 1, startingPrice: 1,
+          "gallery.src": 1, variants: 1, matches: 1, startingPrice: 1,
         } },
       ],
     } },

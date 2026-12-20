@@ -6,6 +6,7 @@ const viewSchema = new Schema({
   id: slug,
   label: text,
   src: { type: String, default: null },
+  publicId: { type: String, trim: true },
 }, embedded);
 
 const specificationSchema = new Schema({ label: text, value: text }, embedded);

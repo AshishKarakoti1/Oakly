@@ -1,9 +1,10 @@
+import { withCardPhotos } from "./cardPhotos.js";
 import Product from "../models/Product.js";
 import { findProductBySlug } from "./product.service.js";
 
 export async function relatedProducts(slug) {
   const source = await findProductBySlug(slug);
-  return Product.aggregate([
+  const products = await Product.aggregate([
     { $match: {
       isActive: true,
       id: { $ne: source.id },
@@ -22,7 +23,8 @@ export async function relatedProducts(slug) {
     { $limit: 4 },
     { $project: {
       _id: 0, id: 1, name: 1, slug: 1, category: 1, subcategory: 1,
-      variants: 1, startingPrice: 1, hasPriceRange: 1, isBestseller: 1,
+      "gallery.src": 1, variants: 1, startingPrice: 1, hasPriceRange: 1, isBestseller: 1,
     } },
   ]);
+  return products.map(withCardPhotos);
 }

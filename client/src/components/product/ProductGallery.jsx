@@ -12,7 +12,7 @@ export default function ProductGallery({ views, description }) {
   const trigger = useRef(null);
   const swiped = useRef(false);
   const start = useRef(null);
-  const view = views[index];
+  const view = views[index] ?? views[0];
 
   function move(step) {
     setIndex((current) => (current + step + views.length) % views.length);
@@ -85,7 +85,7 @@ export default function ProductGallery({ views, description }) {
       className="min-w-0 self-start lg:sticky lg:top-22"
     >
       <div
-        className="relative -mx-page aspect-4/3 touch-pan-y touch-pinch-zoom overflow-hidden bg-limestone md:mx-0 lg:max-h-[calc(100svh-15rem)] lg:min-h-64 lg:w-full"
+        className="relative [&_img]:object-contain -mx-page aspect-4/3 touch-pan-y touch-pinch-zoom overflow-hidden bg-limestone md:mx-0 lg:max-h-[calc(100svh-15rem)] lg:min-h-64 lg:w-full"
         {...swipeHandlers}
       >
         <StoreImage

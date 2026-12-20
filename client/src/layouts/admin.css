@@ -1,0 +1,48 @@
+/* Keep admin rules local so storefront and checkout retain their own layout. */
+.oakly-admin {
+  overflow-wrap: anywhere;
+}
+
+.oakly-admin :where(dialog) {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html:has(.oakly-admin dialog[open]) {
+  overflow: hidden;
+}
+
+.oakly-admin :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--color-ivory);
+}
+
+.oakly-admin :is(input, textarea)::placeholder {
+  color: var(--color-graphite);
+}
+
+.oakly-admin :is(input, select, textarea, fieldset) {
+  min-width: 0;
+}
+
+@media (max-width: 639px) {
+  .oakly-admin :is(input, select, textarea) {
+    font-size: 16px;
+  }
+
+  .oakly-admin dialog {
+    padding: 1.25rem;
+  }
+
+  .oakly-admin header a[href="/account/profile"] {
+    max-width: 18vw;
+  }
+}
+
+@media (forced-colors: active) {
+  .oakly-admin nav [aria-current="page"] {
+    border: 2px solid Highlight;
+  }
+}

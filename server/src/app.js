@@ -8,6 +8,7 @@ import AppError from "./utils/AppError.js";
 import { notFound } from "./middleware/notFound.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
+import adminRoutes from "./routes/admin.routes.js";
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from "./routes/user.routes.js";
 import shoppingRoutes from "./routes/shopping.routes.js";
@@ -55,6 +56,7 @@ app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/shopping", shoppingRoutes);
 app.use("/api/v1/orders", orderRoutes);
 app.use("/api/v1/checkout", checkoutRoutes);
+app.use("/api/v1/admin", adminRoutes);
 app.use("/api/v1", catalogueRoutes);
 
 app.use(notFound);

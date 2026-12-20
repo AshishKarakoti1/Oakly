@@ -56,7 +56,8 @@ export async function request(path, options = {}) {
 export async function accountRequest(path, { method = "GET", data, signal } = {}) {
   const orderEndpoint = (method === "POST" && path === "/orders") ||
     (method === "GET" && /^\/orders\/[a-f0-9]{24}$/.test(path));
-  if (!orderEndpoint && path !== "/checkout/preview" && !/^\/(auth|users|shopping)(\/|$)/.test(path)) {
+  const dashboard = method === "GET" && path === "/admin/dashboard";
+  if (!dashboard && !orderEndpoint && path !== "/checkout/preview" && !/^\/(auth|users|shopping)(\/|$)/.test(path)) {
     throw new ApiError("Unexpected account endpoint.", "INVALID_ENDPOINT");
   }
   const write = method !== "GET";
@@ -69,3 +70,4 @@ export async function accountRequest(path, { method = "GET", data, signal } = {}
   });
   return body.data;
 }
+

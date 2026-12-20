@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 const StoreImage = ({
   src,
   mobileSrc,
@@ -13,7 +15,8 @@ const StoreImage = ({
     dark: "bg-graphite text-ivory",
   };
 
-  if (!src) {
+  const [failed, setFailed] = useState(null);
+  if (!src || failed === src) {
     return (
       <div
         aria-hidden="true"
@@ -37,6 +40,7 @@ const StoreImage = ({
 
       <img
         src={src}
+        onError={() => setFailed(src)}
         alt={alt}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : "auto"}
