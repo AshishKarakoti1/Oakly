@@ -1,10 +1,13 @@
+import { checkoutState } from "../../routes/checkoutState";
 import RequestStatus from "../catalogue/RequestStatus";
 import { Link } from "react-router-dom";
 import { useCart } from "../../hooks/useCart";
 import { formatPrice } from "../../utils/formatPrice";
 
 export default function CartSummary({ onClose }) {
-  const { subtotal, itemCount, resolution } = useCart();
+  const cart = useCart();
+  const { subtotal, itemCount, resolution } = cart;
+  const state = checkoutState(cart);
 
   return (
     <>
@@ -14,14 +17,25 @@ export default function CartSummary({ onClose }) {
         <span>Subtotal</span>
         <span className="tabular-nums">{subtotal === null ? "Pending" : formatPrice(subtotal)}</span>
       </div>
-      <button type="button" disabled
-        className="mt-3 min-h-12 w-full cursor-not-allowed bg-limestone px-4 text-graphite">
-        Checkout (coming soon)
-      </button>
+      {state === "ready" ? (
+        <Link to="/checkout" onClick={onClose}
+          className="mt-3 flex min-h-12 w-full items-center justify-center bg-ink px-4 font-medium text-ivory hover:bg-graphite focus-visible:-outline-offset-4 focus-visible:outline-ivory">
+          Checkout
+        </Link>
+      ) : (
+        <button type="button" disabled className="mt-3 min-h-12 w-full bg-limestone px-4 text-graphite">
+          Checkout
+        </button>
+      )}
+      {state === "blocked" && (
+        <p role="status" className="mt-3 text-sm text-brick">
+          Remove unavailable items or reduce their quantity to check out.
+        </p>
+      )}
       {onClose && (
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3">
           <Link to="/cart" onClick={onClose}
-            className="flex min-h-11 items-center bg-ink px-5 text-ivory hover:bg-graphite focus-visible:-outline-offset-4 focus-visible:outline-ivory">
+            className="flex min-h-11 items-center underline underline-offset-4">
             View Cart
           </Link>
           <button type="button" onClick={onClose}

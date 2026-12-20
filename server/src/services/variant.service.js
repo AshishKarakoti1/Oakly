@@ -2,14 +2,16 @@ import Product from "../models/Product.js";
 import AppError from "../utils/AppError.js";
 
 // A failed query must reach the error handler, never become an empty result.
-async function lookup(ids) {
+async function lookup(ids, session) {
   if (Product.db.readyState !== 1) {
     throw new AppError(503, "DATABASE_UNAVAILABLE", "Database unavailable.");
   }
   const requested = new Set(ids);
-  const products = await Product.find({
+  const query = Product.find({
     isActive: true, "variants.id": { $in: [...requested] },
-  }).select("id name slug variants -_id").lean();
+  }).select("id name slug variants -_id");
+  if (session) query.session(session);
+  const products = await query.lean();
 
   const matches = new Map();
   for (const { variants, ...product } of products) {
@@ -35,8 +37,8 @@ export async function findVariant(variantId) {
   return match;
 }
 
-export async function resolveItems(items, { rejectMismatch = false } = {}) {
-  const matches = await lookup(items.map((item) => item.variantId));
+export async function resolveItems(items, { rejectMismatch = false, session } = {}) {
+  const matches = await lookup(items.map((item) => item.variantId), session);
   // Preserve input order and duplicates. Never substitute a different configuration.
   return items.map(({ productId, variantId }) => {
     const match = matches.get(variantId);

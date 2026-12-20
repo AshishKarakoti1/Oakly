@@ -11,6 +11,8 @@ import { errorHandler } from "./middleware/errorHandler.js";
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from "./routes/user.routes.js";
 import shoppingRoutes from "./routes/shopping.routes.js";
+import orderRoutes from "./routes/order.routes.js";
+import checkoutRoutes from "./routes/checkout.routes.js";
 import catalogueRoutes from "./routes/catalogue.routes.js";
 
 const app = express();
@@ -23,7 +25,7 @@ app.use(cors({
   allowedHeaders: ["Content-Type", "X-Oakly-Request"],
 }));
 // Cover parser errors as well as successful and rejected account requests.
-app.use(["/api/v1/auth", "/api/v1/users"], (req, res, next) => {
+app.use(["/api/v1/auth", "/api/v1/users", "/api/v1/checkout", "/api/v1/orders"], (req, res, next) => {
   res.set("Cache-Control", "no-store");
   next();
 }, express.json({ limit: "8kb" }));
@@ -51,10 +53,11 @@ app.get("/api/v1/ready", async (req, res) => {
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/shopping", shoppingRoutes);
+app.use("/api/v1/orders", orderRoutes);
+app.use("/api/v1/checkout", checkoutRoutes);
 app.use("/api/v1", catalogueRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
 
 export default app;
-

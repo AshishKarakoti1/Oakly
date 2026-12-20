@@ -54,7 +54,9 @@ export async function request(path, options = {}) {
 
 // Only the private API needs cross-origin cookies in local development.
 export async function accountRequest(path, { method = "GET", data, signal } = {}) {
-  if (!/^\/(auth|users|shopping)(\/|$)/.test(path)) {
+  const orderEndpoint = (method === "POST" && path === "/orders") ||
+    (method === "GET" && /^\/orders\/[a-f0-9]{24}$/.test(path));
+  if (!orderEndpoint && path !== "/checkout/preview" && !/^\/(auth|users|shopping)(\/|$)/.test(path)) {
     throw new ApiError("Unexpected account endpoint.", "INVALID_ENDPOINT");
   }
   const write = method !== "GET";

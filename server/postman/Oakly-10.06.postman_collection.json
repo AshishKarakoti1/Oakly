@@ -1,0 +1,1110 @@
+{
+  "info": {
+    "name": "Oakly 10.06 | Isolated checkout",
+    "description": "Start node scripts/check-checkout.mjs --postman on a fresh run. Run all requests once in order with cookies enabled. Only for the disposable localhost test server.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "orderId",
+      "value": ""
+    },
+    {
+      "key": "previewId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Sign out",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5010/api/v1/auth/logout",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sign out\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Guest history blocked",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5010/api/v1/orders",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Guest history blocked\", function () {",
+              "  pm.response.to.have.status(401);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(false);",
+              "  pm.expect(error.code === \"UNAUTHENTICATED\").to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Register buyer 1",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5010/api/v1/auth/register",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"buyer1@example.org\",\n  \"password\": \"Oakly-Local-Example-Only!\",\n  \"firstName\": \"Buyer\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Register buyer 1\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Sign in buyer 1",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5010/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"buyer1@example.org\",\n  \"password\": \"Oakly-Local-Example-Only!\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sign in buyer 1\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "  pm.expect(data.user.email === \"buyer1@example.org\").to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Reject empty checkout",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5010/api/v1/checkout/preview",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revision\": 0\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Reject empty checkout\", function () {",
+              "  pm.response.to.have.status(409);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(false);",
+              "  pm.expect(error.code === \"EMPTY_CART\").to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Save chair",
+      "request": {
+        "method": "PUT",
+        "url": "http://127.0.0.1:5010/api/v1/shopping/wishlist/items/chair-oak",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": \"chair\",\n  \"revision\": 0\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Save chair\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "  pm.expect(data.revision === 1).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Add chair",
+      "request": {
+        "method": "PUT",
+        "url": "http://127.0.0.1:5010/api/v1/shopping/cart/items/chair-oak",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": \"chair\",\n  \"revision\": 1,\n  \"quantity\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Add chair\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "  pm.expect(data.revision === 2 && data.cart.length === 1).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Reject stale revision",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5010/api/v1/checkout/preview",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revision\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Reject stale revision\", function () {",
+              "  pm.response.to.have.status(409);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(false);",
+              "  pm.expect(error.code === \"SHOPPING_CONFLICT\").to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Reject client pricing",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5010/api/v1/checkout/preview",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revision\": 2,\n  \"total\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Reject client pricing\", function () {",
+              "  pm.response.to.have.status(400);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(false);",
+              "  pm.expect(error.code === \"VALIDATION_ERROR\").to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Review delivery and total",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5010/api/v1/checkout/preview",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revision\": 2\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Review delivery and total\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "  pm.expect(data.shipping === 499 && data.total === 6499 && data.items.length === 1).to.eql(true);",
+              "  pm.collectionVariables.set(\"previewId\", data.previewId);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Reject outdated preview",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5010/api/v1/orders",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revision\": 2,\n  \"address\": {\n    \"fullName\": \"Test Buyer\",\n    \"mobile\": \"9876543210\",\n    \"building\": \"12\",\n    \"locality\": \"Sector 1\",\n    \"city\": \"Mohali\",\n    \"state\": \"Punjab\",\n    \"pinCode\": \"160071\"\n  },\n  \"paymentMethod\": \"cod\",\n  \"idempotencyKey\": \"12345678-1234-4321-8123-123456789abc\",\n  \"previewId\": \"0000000000000000000000000000000000000000000000000000000000000000\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Reject outdated preview\", function () {",
+              "  pm.response.to.have.status(409);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(false);",
+              "  pm.expect(error.code === \"PREVIEW_CHANGED\").to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Fail simulated payment",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5010/api/v1/orders",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revision\": 2,\n  \"address\": {\n    \"fullName\": \"Test Buyer\",\n    \"mobile\": \"9876543210\",\n    \"building\": \"12\",\n    \"locality\": \"Sector 1\",\n    \"city\": \"Mohali\",\n    \"state\": \"Punjab\",\n    \"pinCode\": \"160071\"\n  },\n  \"paymentMethod\": \"simulated\",\n  \"idempotencyKey\": \"12345678-1234-4321-8123-123456789abc\",\n  \"previewId\": \"{{previewId}}\",\n  \"simulateFailure\": true\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Fail simulated payment\", function () {",
+              "  pm.response.to.have.status(402);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(false);",
+              "  pm.expect(error.code === \"PAYMENT_FAILED\").to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Verify retained cart",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5010/api/v1/shopping",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Verify retained cart\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "  pm.expect(data.cart.length === 1 && data.revision === 2).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Place COD order",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5010/api/v1/orders",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revision\": 2,\n  \"address\": {\n    \"fullName\": \"Test Buyer\",\n    \"mobile\": \"9876543210\",\n    \"building\": \"12\",\n    \"locality\": \"Sector 1\",\n    \"city\": \"Mohali\",\n    \"state\": \"Punjab\",\n    \"pinCode\": \"160071\"\n  },\n  \"paymentMethod\": \"cod\",\n  \"idempotencyKey\": \"12345678-1234-4321-8123-123456789abc\",\n  \"previewId\": \"{{previewId}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Place COD order\", function () {",
+              "  pm.response.to.have.status(201);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "  pm.expect(data.paymentStatus === \"pending\" && data.total === 6499 && !data.replayed).to.eql(true);",
+              "  pm.collectionVariables.set(\"orderId\", data.orderId);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Replay original order",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5010/api/v1/orders",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revision\": 2,\n  \"address\": {\n    \"fullName\": \"Test Buyer\",\n    \"mobile\": \"9876543210\",\n    \"building\": \"12\",\n    \"locality\": \"Sector 1\",\n    \"city\": \"Mohali\",\n    \"state\": \"Punjab\",\n    \"pinCode\": \"160071\"\n  },\n  \"paymentMethod\": \"cod\",\n  \"idempotencyKey\": \"12345678-1234-4321-8123-123456789abc\",\n  \"previewId\": \"{{previewId}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Replay original order\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "  pm.expect(data.replayed && data.orderId === pm.collectionVariables.get(\"orderId\")).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Reject changed retry",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5010/api/v1/orders",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revision\": 2,\n  \"address\": {\n    \"fullName\": \"Test Buyer\",\n    \"mobile\": \"9876543210\",\n    \"building\": \"12\",\n    \"locality\": \"Sector 1\",\n    \"city\": \"Mohali\",\n    \"state\": \"Punjab\",\n    \"pinCode\": \"160071\"\n  },\n  \"paymentMethod\": \"simulated\",\n  \"idempotencyKey\": \"12345678-1234-4321-8123-123456789abc\",\n  \"previewId\": \"{{previewId}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Reject changed retry\", function () {",
+              "  pm.response.to.have.status(409);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(false);",
+              "  pm.expect(error.code === \"IDEMPOTENCY_CONFLICT\").to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Cart cleared and wishlist retained",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5010/api/v1/shopping",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Cart cleared and wishlist retained\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "  pm.expect(data.cart.length === 0 && data.wishlist.length === 1 && data.revision === 3).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Read original order",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5010/api/v1/orders/{{orderId}}",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Read original order\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "  pm.expect(data.items[0].unitPrice === 6000 && data.address.city === \"Mohali\" && !data.idempotencyKey).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Add chair",
+      "request": {
+        "method": "PUT",
+        "url": "http://127.0.0.1:5010/api/v1/shopping/cart/items/chair-oak",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": \"chair\",\n  \"revision\": 3,\n  \"quantity\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Add chair\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "  pm.expect(data.revision === 4 && data.cart.length === 1).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Review delivery and total",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5010/api/v1/checkout/preview",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revision\": 4\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Review delivery and total\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "  pm.expect(data.shipping === 499 && data.total === 6499 && data.items.length === 1).to.eql(true);",
+              "  pm.collectionVariables.set(\"previewId\", data.previewId);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Place simulated paid order",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5010/api/v1/orders",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"revision\": 4,\n  \"address\": {\n    \"fullName\": \"Test Buyer\",\n    \"mobile\": \"9876543210\",\n    \"building\": \"12\",\n    \"locality\": \"Sector 1\",\n    \"city\": \"Mohali\",\n    \"state\": \"Punjab\",\n    \"pinCode\": \"160071\"\n  },\n  \"paymentMethod\": \"simulated\",\n  \"idempotencyKey\": \"12345678-1234-4321-8123-123456789abd\",\n  \"previewId\": \"{{previewId}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Place simulated paid order\", function () {",
+              "  pm.response.to.have.status(201);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "  pm.expect(data.paymentStatus === \"paid\" && !data.replayed).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Newest order first",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5010/api/v1/orders?page=1&limit=1",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Newest order first\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "  pm.expect(meta.total === 2 && meta.hasNextPage && data[0].paymentStatus === \"paid\" && !data[0].address).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Older order on page two",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5010/api/v1/orders?page=2&limit=1",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Older order on page two\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "  pm.expect(!meta.hasNextPage && data[0].orderId === pm.collectionVariables.get(\"orderId\")).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Sign out",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5010/api/v1/auth/logout",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sign out\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 Register buyer 2",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5010/api/v1/auth/register",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"buyer2@example.org\",\n  \"password\": \"Oakly-Local-Example-Only!\",\n  \"firstName\": \"Buyer\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Register buyer 2\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 Sign in buyer 2",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5010/api/v1/auth/login",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"buyer2@example.org\",\n  \"password\": \"Oakly-Local-Example-Only!\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sign in buyer 2\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "  pm.expect(data.user.email === \"buyer2@example.org\").to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 Second buyer has no orders",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5010/api/v1/orders",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Second buyer has no orders\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "  pm.expect(meta.total === 0 && data.length === 0).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 Foreign order hidden",
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:5010/api/v1/orders/{{orderId}}",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Foreign order hidden\", function () {",
+              "  pm.response.to.have.status(404);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(false);",
+              "  pm.expect(error.code === \"ORDER_NOT_FOUND\").to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 Sign out",
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:5010/api/v1/auth/logout",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "http://localhost:5173"
+          },
+          {
+            "key": "X-Oakly-Request",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sign out\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const { data, error, meta, success } = pm.response.json();",
+              "  pm.expect(success).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import { useAuth } from "../../hooks/useAuth";
 
 const links = [
   { to: "/account", label: "Overview" },
+  { to: "/account/orders", label: "My Orders" },
   { to: "/account/profile", label: "Personal Details" },
   { to: "/wishlist", label: "Wishlist" },
 ];
@@ -30,7 +31,7 @@ export default function AccountNav() {
         <ul className="flex flex-wrap gap-x-4 sm:gap-x-8 lg:flex-col lg:items-start lg:gap-1">
           {links.map(({ to, label }) => (
             <li key={to}>
-              <NavLink to={to} end
+              <NavLink to={to} end={to !== "/account/orders"}
                 className={({ isActive }) =>
                   `type-nav flex min-h-12 items-center whitespace-nowrap transition-colors
                   focus-visible:-outline-offset-2 motion-reduce:transition-none

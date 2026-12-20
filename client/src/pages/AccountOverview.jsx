@@ -11,7 +11,7 @@ export default function AccountOverview() {
     <div className="min-w-0 [overflow-wrap:anywhere]">
       <h2 className="type-h2">Hello, <bdi>{user.firstName}</bdi></h2>
       <p className="type-body mt-3 text-graphite">
-        Manage your personal details and revisit your saved favourites.
+        Review your orders, personal details and saved favourites.
       </p>
 
       <section aria-labelledby="account-details" className="mt-8 border-t border-warm-grey py-6 md:mt-12 md:py-8">
@@ -24,6 +24,13 @@ export default function AccountOverview() {
         <div className="type-body mt-2 space-y-1 text-graphite">
           <p><bdi>{fullName}</bdi></p>
           <p>{user.email}</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="account-orders" className="border-t border-warm-grey py-6 md:py-8">
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <h3 id="account-orders" className="type-h3">My Orders</h3>
+          <Link to="/account/orders" className={actionClass}>View orders</Link>
         </div>
       </section>
 

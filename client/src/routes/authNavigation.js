@@ -1,5 +1,5 @@
 // Accept only known Oakly paths. Keep the original filter query and fragment intact.
-const destination = /^\/(?:account(?:\/profile|\/orders(?:\/[a-z0-9_-]+)?)?|shop(?:\/[a-z0-9-]+)?|products\/[a-z0-9-]+|collections(?:\/[a-z0-9-]+)?|cart|wishlist|search|about)?\/?$/i;
+const destination = /^\/(?:account(?:\/profile|\/orders(?:\/[a-z0-9_-]+)?)?|shop(?:\/[a-z0-9-]+)?|products\/[a-z0-9-]+|collections(?:\/[a-z0-9-]+)?|cart|checkout(?:\/success\/[a-f0-9]{24})?|wishlist|search|about)?\/?$/i;
 
 export function safeReturnTo(value) {
   if (typeof value !== "string" || value.startsWith("//") || /[\s\\]/u.test(value)) {

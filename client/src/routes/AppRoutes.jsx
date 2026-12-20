@@ -1,7 +1,8 @@
-import { lazy } from "react";
+import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 
 import AuthGate from "./AuthGate";
+import RouteBoundary from "../layouts/RouteBoundary";
 import MainLayout from "../layouts/MainLayout";
 
 import Home from "../pages/Home";
@@ -10,9 +11,12 @@ import NotFound from "../pages/NotFound";
 
 const AccountLayout = lazy(() => import("../layouts/AccountLayout"));
 const AccountOverview = lazy(() => import("../pages/AccountOverview"));
+const AccountOrders = lazy(() => import("../pages/AccountOrders"));
 const AccountProfile = lazy(() => import("../pages/AccountProfile"));
 const Catalogue = lazy(() => import("../pages/Catalogue"));
 const ProductDetails = lazy(() => import("../pages/ProductDetails"));
+const OrderConfirmation = lazy(() => import("../pages/OrderConfirmation"));
+const Checkout = lazy(() => import("../pages/Checkout"));
 const Cart = lazy(() => import("../pages/Cart"));
 const Wishlist = lazy(() => import("../pages/Wishlist"));
 const Login = lazy(() => import("../pages/Login"));
@@ -21,6 +25,22 @@ const Register = lazy(() => import("../pages/Register"));
 const AppRoutes = () => {
   return (
     <Routes>
+      <Route element={<AuthGate />}>
+        <Route path="checkout/success/:orderId" element={
+          <RouteBoundary>
+            <Suspense fallback={<p className="px-page py-16" role="status">Opening order...</p>}>
+              <OrderConfirmation />
+            </Suspense>
+          </RouteBoundary>
+        } />
+        <Route path="checkout" element={
+          <RouteBoundary>
+            <Suspense fallback={<p className="px-page py-16" role="status">Opening checkout...</p>}>
+              <Checkout />
+            </Suspense>
+          </RouteBoundary>
+        } />
+      </Route>
       <Route element={<MainLayout />}>
         {/* Homepage */}
 
@@ -74,10 +94,12 @@ const AppRoutes = () => {
         <Route path="account" element={<AuthGate />}>
           <Route element={<AccountLayout />}>
             <Route index element={<AccountOverview />} />
+            <Route path="orders" element={<AccountOrders />} />
+            <Route path="orders/:orderId" element={<AccountOrders />} />
             <Route path="profile" element={<AccountProfile />} />
           </Route>
-          <Route path="orders" element={<PlaceholderPage title="My Orders" />} />
-          <Route path="orders/:orderId" element={<PlaceholderPage title="Order Details" />} />
+
+
         </Route>
 
         {/* Fallback */}
