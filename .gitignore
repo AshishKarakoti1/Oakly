@@ -35,3 +35,7 @@ Thumbs.db
 
 # Local files
 *.local
+# Local development scripts
+/scripts/
+/client/scripts/
+/server/scripts/
