@@ -9,20 +9,26 @@ const FooterGroup = ({ group, activeGroup, onToggle }) => {
   const links = (
     <ul className="flex flex-col md:gap-3">
       {group.links.map((link) => (
-        <li key={link.path}>
-          <Link
-            to={link.path}
-            className="group inline-flex min-h-11 items-center text-base text-ink md:min-h-0"
-          >
-            <span className="relative">
-              {link.label}
+        <li key={link.label}>
+          {link.path ? (
+            <Link
+              to={link.path}
+              className="group inline-flex min-h-11 items-center text-base text-ink md:min-h-0"
+            >
+              <span className="relative">
+                {link.label}
 
-              <span
-                aria-hidden="true"
-                className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-current transition-transform duration-200 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none"
-              />
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-current transition-transform duration-200 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none"
+                />
+              </span>
+            </Link>
+          ) : (
+            <span className="inline-flex min-h-11 items-center text-base text-ink md:min-h-0">
+              {link.label}
             </span>
-          </Link>
+          )}
         </li>
       ))}
     </ul>

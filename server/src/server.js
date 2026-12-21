@@ -2,6 +2,12 @@ import { env } from "./config/env.js";
 import { connectDB, disconnectDB } from "./config/db.js";
 import app from "./app.js";
 
+if (env.NODE_ENV === "production") {
+  const required = ["CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"];
+  const missing = required.filter(key => !process.env[key]?.trim());
+  if (missing.length) throw new Error("Missing production settings: " + missing.join(", "));
+}
+
 try {
   await connectDB();
 } catch (error) {

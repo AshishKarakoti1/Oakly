@@ -14,13 +14,17 @@ const Hero = () => {
         {/* Campaign Image */}
 
         <StoreImage
+          src="/images/unsplash/hero.webp"
+          mobileSrc="/images/unsplash/hero-mobile.webp"
+          alt="Cream sectional and round coffee table in a bright living room"
           label="Living Room — Hero Image"
           variant="dark"
           priority
-          className="aspect-4/5 w-full md:aspect-4/3 lg:aspect-video"
+          className="aspect-4/5 w-full md:aspect-4/3 md:object-[90%_center] lg:aspect-video lg:object-center"
         />
 
-        {/* Campaign Content */}
+        {/* Keep the ivory link legible over the sunlit rug. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/55 via-black/0 via-40% to-transparent" />
 
         <div className="absolute inset-x-0 bottom-0 text-ivory">
           <Container>

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { PiGlobeHemisphereEast } from "react-icons/pi";
 
 import Container from "../Container";
 import Grid from "../Grid";
@@ -11,8 +10,6 @@ import { footerGroups } from "../../../data/navigation";
 
 const Footer = () => {
   const [activeGroup, setActiveGroup] = useState(null);
-
-  const currentYear = new Date().getFullYear();
 
   const toggleGroup = (groupId) => {
     setActiveGroup((prev) =>
@@ -45,25 +42,6 @@ const Footer = () => {
 
         <div className="border-warm-grey pb-8 md:border-t md:py-12 lg:py-16">
           <Wordmark className="block w-full text-ink" />
-        </div>
-
-        {/* Copyright and region */}
-
-        <div className="flex items-center justify-between border-t border-warm-grey py-5 md:py-6">
-          <p className="type-utility text-graphite">
-            © {currentYear} Oakly
-          </p>
-
-          <div className="flex items-center gap-2 text-graphite">
-            <PiGlobeHemisphereEast
-              size={18}
-              aria-hidden="true"
-            />
-
-            <span className="type-utility">
-              India / INR ₹
-            </span>
-          </div>
         </div>
       </Container>
     </footer>

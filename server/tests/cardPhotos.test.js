@@ -9,9 +9,9 @@ test("Storefront uses the first populated view without changing stored variants"
   };
   const card = withCardPhotos(product);
   assert.equal(card.variants[0].image, "angle.jpg");
-  assert.equal(card.variants[1].image, "finish.jpg");
+  assert.equal(card.variants[1].image, "angle.jpg");
   assert.equal(product.variants[0].image, null);
   assert.equal(card.gallery, undefined);
   product.gallery = [];
-  assert.equal(withCardPhotos(product).variants[0].image, null);
+  assert.equal(withCardPhotos(product).variants[0].image, "finish.jpg");
 });

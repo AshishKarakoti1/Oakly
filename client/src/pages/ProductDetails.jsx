@@ -1,8 +1,9 @@
+import PageMeta from "../components/common/PageMeta";
 import RelatedProducts from "../components/product/RelatedProducts";
 import ProductInformation from "../components/product/ProductInformation";
 import ProductPurchase from "../components/product/ProductPurchase";
 import ProductOptions from "../components/product/ProductOptions";
-import ProductGallery from "../components/product/ProductGallery";
+import ProductPhoto from "../components/product/ProductPhoto";
 import { useCategories, useProduct, useRelatedProducts } from "../hooks/useCatalogue";
 import RequestStatus from "../components/catalogue/RequestStatus";
 import {
@@ -14,7 +15,6 @@ import {
 } from "react-router-dom";
 import Container from "../components/layout/Container";
 import {
-  describeVariant,
   getConfiguration,
   resolveVariant,
 } from "../services/products.js";
@@ -63,7 +63,7 @@ function ProductView({ product, related }) {
     return <Navigate replace to={variantLocation(variant.id)} state={state} />;
   }
 
-  const { price, gallery, dimensions } = getConfiguration(product, variant);
+  const { price, image, dimensions } = getConfiguration(product, variant);
 
   function selectVariant(id) {
     if (id === variant.id) return;
@@ -74,12 +74,9 @@ function ProductView({ product, related }) {
 
   return (
     <Container className="mb-section md:pt-6">
+      <PageMeta title={product.name} description={product.description} image={image?.url} />
       <div className="grid items-start gap-y-5 lg:grid-cols-[3fr_2fr] lg:gap-x-grid">
-        <ProductGallery
-          key={variant.id}
-          views={gallery}
-          description={product.name + " — " + describeVariant(variant)}
-        />
+        <ProductPhoto key={product.id} image={image} name={product.name} />
 
         <div className="min-w-0 lg:px-5 lg:pt-4 xl:px-9">
           <nav

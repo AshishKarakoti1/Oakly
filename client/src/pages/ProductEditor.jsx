@@ -91,9 +91,9 @@ function Form({ original: initial, groups, back }) {
   }
   return <form onSubmit={submit}>
     <fieldset disabled={busy} className="min-w-0">
-      <Section title="Product photos">
+      <Section title="Product photo">
         {original ? <ProductPhotos product={original} onSaved={setOriginal} setBusy={setBusy} setPreviewing={setPreviewing} />
-          : <p>Create the product first, then open Edit to add photos.</p>}
+          : <p>Create the product first, then open Edit to add a photo.</p>}
       </Section>
       <Section title="Product information">
         <div className={grid}>
@@ -154,7 +154,7 @@ function Form({ original: initial, groups, back }) {
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink pt-5">
       {!busy && <Link className={link} to={back}>Cancel</Link>}
       <button disabled={busy || previewing} className="min-h-12 bg-ink px-6 text-ivory disabled:opacity-60">
-        {previewing ? "Upload or clear photos first" : busy ? "Saving..." : original ? "Save changes" : "Create product"}
+        {previewing ? "Upload or clear the photo first" : busy ? "Saving..." : original ? "Save changes" : "Create product"}
       </button>
     </div>
   </form>;

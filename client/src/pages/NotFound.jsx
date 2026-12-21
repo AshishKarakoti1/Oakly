@@ -1,9 +1,11 @@
+import PageMeta from "../components/common/PageMeta";
 import { Link } from "react-router-dom";
 import Container from "../components/layout/Container";
 
 const NotFound = () => {
   return (
     <Container className="flex min-h-screen flex-col items-center justify-center text-center">
+      <PageMeta title="Page not found" noIndex />
       <p className="type-utility mb-6">
         Error 404
       </p>

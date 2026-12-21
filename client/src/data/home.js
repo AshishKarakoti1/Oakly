@@ -21,16 +21,14 @@ export const homeCategories = featuredCategoryPaths
   .filter(Boolean)
   .map((category) => ({
     ...category,
-    image: null,
+    image: "/images/unsplash/" + category.path.split("/").pop() + ".webp",
   }));
 
 export const featuredCollection = {
   id: "bedroom",
   label: "The Bedroom Collection",
   title: "A slower start to the day.",
-  linkText: "Explore Bedroom",
-  path: "/collections/bedroom",
-  image: null,
-  mobileImage: null,
-  alt: "Oak bed with soft neutral bedding in a sunlit bedroom",
+  image: "/images/unsplash/featured.webp",
+  mobileImage: "/images/unsplash/featured-mobile.webp",
+  alt: "Low wooden platform bed against a gallery wall",
 };

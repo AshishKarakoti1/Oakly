@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { NavLink, useMatch } from "react-router-dom";
+import { useMatch } from "react-router-dom";
 import { PiCaretDown } from "react-icons/pi";
 import { AnimatePresence, useIsPresent } from "motion/react";
 
@@ -163,26 +163,7 @@ const DesktopNav = ({
         {/* About */}
 
         <li onMouseEnter={closeMenu}>
-          <NavLink
-            to="/about"
-            onClick={closeMenu}
-            className="group type-nav flex min-h-11 items-center font-medium text-ink"
-          >
-            {({ isActive }) => (
-              <span className="relative">
-                About
-
-                <span
-                  aria-hidden="true"
-                  className={`${underlineClass} ${
-                    isActive
-                      ? "scale-x-100"
-                      : "scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100"
-                  }`}
-                />
-              </span>
-            )}
-          </NavLink>
+          <span className="type-nav flex min-h-11 items-center font-medium text-ink">About</span>
         </li>
       </ul>
     </nav>

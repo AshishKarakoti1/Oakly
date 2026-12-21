@@ -35,3 +35,15 @@ test("production rejects an insecure storefront origin", async () => {
   process.env.JWT_SECRET = randomBytes(32).toString("hex");
   await assert.rejects(import("../src/config/env.js?http"), /Invalid environment configuration: CLIENT_ORIGIN/);
 });
+
+test("proxy trust defaults to zero and only accepts a single verified hop", async () => {
+  process.env.CLIENT_ORIGIN = "https://shop.example.org";
+  process.env.JWT_SECRET = randomBytes(32).toString("hex");
+  delete process.env.TRUST_PROXY_HOPS;
+  assert.equal((await import("../src/config/env.js?direct")).env.TRUST_PROXY_HOPS, 0);
+  process.env.TRUST_PROXY_HOPS = "1";
+  assert.equal((await import("../src/config/env.js?proxy")).env.TRUST_PROXY_HOPS, 1);
+  process.env.TRUST_PROXY_HOPS = "true";
+  await assert.rejects(import("../src/config/env.js?unsafe"), /TRUST_PROXY_HOPS/);
+  delete process.env.TRUST_PROXY_HOPS;
+});

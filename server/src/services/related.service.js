@@ -23,7 +23,7 @@ export async function relatedProducts(slug) {
     { $limit: 4 },
     { $project: {
       _id: 0, id: 1, name: 1, slug: 1, category: 1, subcategory: 1,
-      "gallery.src": 1, variants: 1, startingPrice: 1, hasPriceRange: 1, isBestseller: 1,
+      image: 1, "gallery.src": 1, variants: 1, startingPrice: 1, hasPriceRange: 1, isBestseller: 1,
     } },
   ]);
   return products.map(withCardPhotos);

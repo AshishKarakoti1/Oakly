@@ -25,7 +25,12 @@ export default function CatalogueEmpty({ prompt, category, subcategory }) {
   let action = "Shop all";
   let path = "/shop";
 
-  if (prompt) {
+  if (!prompt && !query && !category && !subcategory && !canClear) {
+    title = "Our collection is coming soon";
+    message = "Check back soon for furniture and home accessories.";
+    action = "Back to home";
+    path = "/";
+  } else if (prompt) {
     title = "What are you looking for?";
     message = "Try a product, finish or material.";
   } else if (canClear) {

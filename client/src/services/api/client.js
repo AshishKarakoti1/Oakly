@@ -1,7 +1,9 @@
 import axios from "axios";
 
-// Vite supplies the browser value. The standalone Node check uses --env-file.
-const url = import.meta.env?.VITE_API_URL ?? globalThis.process?.env?.VITE_API_URL;
+// The deployed browser uses the storefront origin for session cookies.
+const url = import.meta.env?.PROD
+  ? "/api/v1"
+  : import.meta.env?.VITE_API_URL ?? globalThis.process?.env?.VITE_API_URL;
 const relative = /^\/api\/v1\/?$/.test(url);
 if (!relative && (!URL.canParse(url) || !/^https?:\/\//i.test(url))) {
   throw new Error("Set VITE_API_URL to the Oakly API base URL in client/.env.");

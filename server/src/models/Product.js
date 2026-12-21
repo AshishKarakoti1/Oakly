@@ -38,7 +38,11 @@ const productSchema = new Schema({
   delivery: { type: deliverySchema, required: true },
   dimensions: { type: dimensionsSchema, required: true },
   specifications: list(specificationSchema, "label"),
-  gallery: list(viewSchema, "id"),
+  // Undefined means a pre-upgrade record. Null means deliberately removed.
+  image: new Schema({
+    url: text, publicId: text, alt: text,
+  }, embedded),
+  gallery: { type: [viewSchema], default: undefined },
   variants: list(variantSchema, "id"),
   isBestseller: { type: Boolean, default: false },
   isActive: { type: Boolean, default: true },

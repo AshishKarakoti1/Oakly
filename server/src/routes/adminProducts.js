@@ -83,39 +83,14 @@ router.patch(
   update
 );
 
-// Upload product images
-router.post(
-  "/:id/images",
-  requirePhotoWrite,
-  validate(schemas.detail),
-  uploadProductImages,
+router.post("/:id/image", requirePhotoWrite, validate(schemas.detail),
+  uploadProductImages, validate(schemas.savePhoto), async (req, res) => {
+    const { params, body } = res.locals.validated;
+    const data = await products.run(() => products.savePhoto(params.id, req.file, body));
+    res.json({ success: true, data });
+  });
 
-  async (req, res) => {
-    const { id } = res.locals.validated.params;
-
-    const data = await products.run(() =>
-      products.addImages(id, req.files)
-    );
-
-    res.json({
-      success: true,
-      data,
-    });
-  }
-);
-// Delete a product image
-router.delete(
-  "/:id/images/:viewId",
-  requireJsonWrite,
-  validate(schemas.removeImage),
-
-  respond(({ params, body }) =>
-    products.removeImage(
-      params.id,
-      params.viewId,
-      body.version
-    )
-  )
-);
+router.delete("/:id/image", requireJsonWrite, validate(schemas.removeImage),
+  respond(({ params, body }) => products.removeImage(params.id, body.version)));
 
 export default router;

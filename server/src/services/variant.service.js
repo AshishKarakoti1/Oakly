@@ -10,7 +10,7 @@ async function lookup(ids, session) {
   const requested = new Set(ids);
   const query = Product.find({
     isActive: true, "variants.id": { $in: [...requested] },
-  }).select("id name slug variants gallery.src -_id");
+  }).select("id name slug variants image gallery.src -_id");
   if (session) query.session(session);
   const products = await query.lean();
 

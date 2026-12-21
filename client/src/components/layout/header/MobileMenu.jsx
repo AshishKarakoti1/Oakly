@@ -9,7 +9,6 @@ import {
   PiMinus,
   PiHeart,
   PiUser,
-  PiArrowUpRight,
 } from "react-icons/pi";
 
 import { motion, useReducedMotion } from "motion/react";
@@ -215,40 +214,19 @@ const MobileMenu = ({ isOpen, onClose }) => {
             <ul>
               {collections.map((collection) => (
                 <li key={collection.id}>
-                  <Link
-                    to={collection.path}
-                    onClick={onClose}
-                    className="flex min-h-11 items-center justify-between text-base text-ink"
-                  >
+                  <span className="flex min-h-11 items-center text-base text-ink">
                     {collection.title}
-
-                    <PiArrowUpRight size={18} aria-hidden="true" />
-                  </Link>
+                  </span>
                 </li>
               ))}
-
-              <li>
-                <Link
-                  to="/collections"
-                  onClick={onClose}
-                  className="flex min-h-11 items-center text-base font-medium underline underline-offset-4"
-                >
-                  View All Collections
-                </Link>
-              </li>
             </ul>
           </MobileAccordion>
 
           {/* About */}
 
-          <Link
-            to="/about"
-            onClick={onClose}
-            className="flex min-h-18 items-center justify-between border-b border-warm-grey text-2xl font-medium text-ink"
-          >
+          <span className="flex min-h-18 items-center border-b border-warm-grey text-2xl font-medium text-ink">
             About
-            <PiArrowUpRight size={22} aria-hidden="true" />
-          </Link>
+          </span>
 
           {/* Secondary navigation */}
 

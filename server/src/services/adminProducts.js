@@ -1,3 +1,4 @@
+import { productPhoto } from "./cardPhotos.js";
 import { randomUUID } from "node:crypto";
 import Product from "../models/Product.js";
 import Category from "../models/Category.js";
@@ -7,8 +8,6 @@ import { uploadImage, deleteImage } from "./image.service.js";
 
 const invalid = message => new AppError(400, "VALIDATION_ERROR", message);
 const conflict = () => new AppError(409, "STALE_PRODUCT", "Reload this product before saving.");
-const views = ["Front", "Angle", "Side", "Detail", "Lifestyle"];
-
 export async function run(operation) {
   if (Product.db.readyState !== 1) throw new AppError(503, "DATABASE_UNAVAILABLE", "Database unavailable.");
   try {
@@ -22,6 +21,8 @@ export async function run(operation) {
 
 function present(doc) {
   const data = doc.toObject();
+  data.image = productPhoto(data);
+  delete data.gallery;
   data.version = data.__v ?? 0;
   delete data.__v;
   delete data._id;
@@ -71,8 +72,7 @@ export async function detail(id) {
 
 export async function create(body) {
   await checkCategory(body);
-  const gallery = views.map(label => ({ id: label.toLowerCase(), label, src: null }));
-  return present(await Product.create({ ...body, id: "prd-" + randomUUID(), gallery, isActive: true }));
+  return present(await Product.create({ ...body, id: "prd-" + randomUUID(), image: null, isActive: true }));
 }
 
 // A concurrent checkout causes a transaction retry with fresh stock.
@@ -100,107 +100,25 @@ export async function update(id, { version, variants, addVariants = [], ...chang
   });
 }
 
-export async function addImages(id, files) {
+export async function savePhoto(id, file, { version }) {
   const product = await detail(id);
-
-  // Find available image slots
-  const empty = product.gallery.filter(
-    (view) => !view.src && !view.publicId
-  );
-
-  if (files.length > empty.length) {
-    throw invalid(
-      "Only " + empty.length + " photo slots available."
-    );
-  }
-
-  const uploaded = [];
-
+  if (product.version !== version) throw conflict();
+  const uploaded = await uploadImage(file);
   try {
-    // Upload images one at a time
-    for (const file of files) {
-      const photo = await uploadImage(file);
-
-      const slot = empty[uploaded.length];
-
-      uploaded.push(photo.publicId);
-
-      slot.src = photo.url;
-      slot.publicId = photo.publicId;
-    }
-
-    // Save updated gallery to MongoDB
     return await update(id, {
-      version: product.version,
-      gallery: product.gallery,
+      version, image: { ...uploaded, alt: product.name },
     });
-
   } catch (error) {
-    // Clean up images when the operation definitely failed
-    if (
-      uploaded.length < files.length ||
-      error.code === "STALE_PRODUCT" ||
-      error.code === "PRODUCT_NOT_FOUND" ||
-      error.name === "ValidationError"
-    ) {
-      const results = await Promise.allSettled(
-        uploaded.map(deleteImage)
-      );
-
-      if (results.some((result) => result.status === "rejected")) {
-        console.warn("Check Cloudinary for unused images:", uploaded);
-      }
-    } else {
-      console.warn("Check product gallery before cleanup:", uploaded);
-    }
-
+    // Only undo this new upload on a definite failure. Never destroy older assets.
+    if (["STALE_PRODUCT", "PRODUCT_NOT_FOUND"].includes(error.code) ||
+        error.name === "ValidationError") {
+      try { await deleteImage(uploaded.publicId); }
+      catch { console.warn("Review failed upload", uploaded.publicId); }
+    } else console.warn("Verify save before cleanup", uploaded.publicId);
     throw error;
   }
 }
-export async function removeImage(id, viewId, version) {
-  const product = await detail(id);
 
-  if (product.version !== version) {
-    throw conflict();
-  }
-
-  // Find the selected image
-  const slot = product.gallery.find(
-    (view) => view.id === viewId
-  );
-
-  if (!slot?.publicId) {
-    throw new AppError(
-      404,
-      "IMAGE_NOT_FOUND",
-      "No uploaded photo in this slot."
-    );
-  }
-
-  // Remember the Cloudinary ID
-  const publicId = slot.publicId;
-
-  // Restore the placeholder
-  slot.src = null;
-  delete slot.publicId;
-
-  // Update MongoDB
-  const saved = await update(id, {
-    version,
-    gallery: product.gallery,
-  });
-
-  // Remove the image from Cloudinary
-  try {
-    await deleteImage(publicId);
-  } catch {
-    console.warn("Cloudinary cleanup pending:", publicId);
-
-    return {
-      ...saved,
-      cleanupPending: true,
-    };
-  }
-
-  return saved;
+export async function removeImage(id, version) {
+  return update(id, { version, image: null });
 }

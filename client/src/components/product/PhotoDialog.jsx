@@ -2,8 +2,8 @@ import { useLayoutEffect, useRef } from "react";
 import { PiX } from "react-icons/pi";
 import StoreImage from "../common/StoreImage";
 
-export default function GalleryDialog({
-  view, description, swipeHandlers, controls, onClose, trigger,
+export default function PhotoDialog({
+  src, description, onClose, trigger,
 }) {
   const dialog = useRef(null);
 
@@ -24,7 +24,7 @@ export default function GalleryDialog({
   return (
     <dialog
       ref={dialog}
-      aria-labelledby="gallery-title"
+      aria-labelledby="photo-title"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -33,13 +33,13 @@ export default function GalleryDialog({
     >
       <div className="flex h-full min-h-56 flex-col px-page py-2 md:py-4">
         <div className="flex items-center justify-between gap-4 pb-2">
-          <h2 id="gallery-title" className="type-utility">
-            <span className="sr-only">Fullscreen gallery for </span>
+          <h2 id="photo-title" className="type-utility">
+            <span className="sr-only">Fullscreen photo for </span>
             {description}
           </h2>
           <button
             type="button"
-            aria-label="Close fullscreen gallery"
+            aria-label="Close fullscreen photo"
             onClick={onClose}
             className="grid size-11 shrink-0 place-items-center hover:bg-limestone focus-visible:-outline-offset-2"
           >
@@ -48,18 +48,16 @@ export default function GalleryDialog({
         </div>
 
         <div
-          {...swipeHandlers}
           className="min-h-0 flex-1 touch-pan-y touch-pinch-zoom bg-limestone [&_img]:object-contain"
         >
           <StoreImage
-            src={view.src}
-            alt={description + " — " + view.label + " view"}
-            label={view.label + " view"}
+            src={src}
+            alt={description} label={description}
             priority
             className="h-full w-full text-center [&>span]:opacity-100"
           />
         </div>
-        {controls}
+
       </div>
     </dialog>
   );

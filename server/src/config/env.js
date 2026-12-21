@@ -7,6 +7,7 @@ const schema = z.object({
   }),
   MONGODB_URI: z.string().trim().regex(/^mongodb(\+srv)?:\/\/[^\s<>]+$/),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  TRUST_PROXY_HOPS: z.enum(["0", "1"]).default("0").transform(Number),
   PORT: z.string().regex(/^\d+$/).default("5000").transform(Number)
     .pipe(z.number().int().min(1).max(65535)),
 }).refine(

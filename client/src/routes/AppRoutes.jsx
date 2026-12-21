@@ -7,7 +7,6 @@ import RouteBoundary from "../layouts/RouteBoundary";
 import MainLayout from "../layouts/MainLayout";
 
 import Home from "../pages/Home";
-import PlaceholderPage from "../pages/PlaceholderPage";
 import NotFound from "../pages/NotFound";
 
 const AdminLayout = lazy(() => import("../layouts/AdminLayout"));
@@ -74,21 +73,7 @@ const AppRoutes = () => {
           element={<ProductDetails />}
         />
 
-        {/* Collections */}
-
-        <Route
-          path="collections"
-          element={<PlaceholderPage title="Collections" />}
-        />
-
-        <Route
-          path="collections/:slug"
-          element={<PlaceholderPage title="Collection Details" />}
-        />
-
         {/* General */}
-
-        <Route path="about" element={<PlaceholderPage title="About" />} />
 
         <Route path="search" element={<Catalogue searchPage />} />
 

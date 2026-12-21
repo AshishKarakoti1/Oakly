@@ -9,6 +9,8 @@ import { useListing } from "../../hooks/useCatalogue";
 const Bestsellers = () => {
   const state = useListing({ filters: { sort: "bestsellers" }, limit: 4 });
   const bestsellerProducts = state.data?.data.filter((p) => p.isBestseller) ?? [];
+  if (state.data && !state.loading && !state.error && !bestsellerProducts.length) return null;
+
   return (
     <Section aria-labelledby="bestsellers-title">
       <SectionHeader

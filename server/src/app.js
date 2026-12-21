@@ -17,6 +17,13 @@ import checkoutRoutes from "./routes/checkout.routes.js";
 import catalogueRoutes from "./routes/catalogue.routes.js";
 
 const app = express();
+if (env.TRUST_PROXY_HOPS === 1) app.set("trust proxy", 1);
+
+// Never cache customer, session or administrative responses at a shared proxy.
+app.use(["/api/v1/admin", "/api/v1/shopping"], (_req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
 
 app.use(helmet({ strictTransportSecurity: env.NODE_ENV === "production" }));
 app.use(cors({

@@ -1,3 +1,4 @@
+import PageMeta from "../components/common/PageMeta";
 import { Link } from "react-router-dom";
 import CatalogueHeader from "../components/catalogue/CatalogueHeader";
 import CartItem from "../components/cart/CartItem";
@@ -16,6 +17,7 @@ export default function Cart() {
 
   return (
     <Container className="mx-auto max-w-[1440px] pb-20 md:pb-28">
+      <PageMeta title="Shopping cart" noIndex />
       <CatalogueHeader
         title={empty ? "Shopping Cart" : "Shopping Cart (" + itemCount + ")"}
         breadcrumbs={breadcrumbs}

@@ -86,19 +86,20 @@ export async function saveProduct(id, body) {
   return data;
 }
 
-export async function uploadPhotos(id, files) {
+export async function uploadPhoto(id, file, version) {
   const body = new FormData();
-  for (const file of files) body.append("images", file);
-  const { data } = await request(productPath(id) + "/images", {
+  body.append("image", file);
+  body.append("version", String(version));
+  const { data } = await request(productPath(id) + "/image", {
     method: "POST", data: body, withCredentials: true, timeout: 120000,
     headers: { "X-Oakly-Request": "1" },
   });
   return data;
 }
 
-export async function removePhoto(id, viewId, version) {
-  if (!slug(viewId) || !count(version)) throw new Error("Invalid photo selection.");
-  const { data } = await request(productPath(id) + "/images/" + viewId, {
+export async function removePhoto(id, version) {
+  if (!count(version)) throw new Error("Invalid photo selection.");
+  const { data } = await request(productPath(id) + "/image", {
     method: "DELETE", data: { version }, withCredentials: true,
     headers: { "X-Oakly-Request": "1", "Content-Type": "application/json" },
   });

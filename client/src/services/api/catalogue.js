@@ -43,7 +43,7 @@ function validCard(product) {
 export async function fetchProduct(slug, signal) {
   const { data } = await request(`/products/${encodeURIComponent(slug)}`, { signal });
   if (!validCard(data) || data.slug !== slug || !data.dimensions || !data.delivery ||
-      !Array.isArray(data.gallery) || !data.gallery.length || !data.gallery.every((v) => v?.id) ||
+      (data.image !== null && !data.image?.url) ||
       !Array.isArray(data.specifications) || !data.specifications.every((s) => s?.label) ||
       !Array.isArray(data.materialDetails) || !Array.isArray(data.careInstructions)) {
     throw new ApiError("Incomplete product details.", "INVALID_RESPONSE");

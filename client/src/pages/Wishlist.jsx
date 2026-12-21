@@ -1,3 +1,4 @@
+import PageMeta from "../components/common/PageMeta";
 import RequestStatus from "../components/catalogue/RequestStatus";
 import { Link } from "react-router-dom";
 import CatalogueHeader from "../components/catalogue/CatalogueHeader";
@@ -16,6 +17,7 @@ export default function Wishlist() {
 
   return (
     <Container className="pb-20 md:pb-28">
+      <PageMeta title="Wishlist" noIndex />
       <CatalogueHeader
         title={wishlistCount ? "Wishlist (" + wishlistCount + ")" : "Wishlist"}
         breadcrumbs={breadcrumbs}

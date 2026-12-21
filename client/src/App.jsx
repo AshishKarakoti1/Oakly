@@ -1,3 +1,4 @@
+import { useLocation } from "react-router-dom";
 import ShoppingProvider from "./context/ShoppingProvider";
 import AuthProvider from "./context/AuthProvider";
 import { CategoriesContext, useCategoryRequest } from "./hooks/useCatalogue";
@@ -7,6 +8,8 @@ import CartProvider from "./context/CartProvider";
 import WishlistProvider from "./context/WishlistProvider";
 
 const App = () => {
+  const { pathname } = useLocation();
+  const privatePage = /^\/(account|admin|checkout|login|register)(\/|$)/i.test(pathname);
   const categories = useCategoryRequest();
   return (
     <CategoriesContext.Provider value={categories}>
@@ -14,6 +17,7 @@ const App = () => {
         <ShoppingProvider>
           <CartProvider>
             <WishlistProvider>
+              {privatePage && <meta name="robots" content="noindex" />}
               <ScrollToTop />
               <AppRoutes />
             </WishlistProvider>

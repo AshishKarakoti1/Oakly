@@ -41,12 +41,10 @@ export const edit = z.object({ params, body: fields.partial().extend({
   version, variants: list(variant).optional(), addVariants: list(initial).optional(),
 }).refine(body => Object.keys(body).length > 1, "Provide a change.") });
 export const visibility = z.object({ params, body: z.strictObject({ version, isActive: z.boolean() }) });
-export const removeImage = z.object({
-  params: params.extend({
-    viewId: id,
-  }),
-
+export const savePhoto = z.object({
+  params,
   body: z.strictObject({
-    version,
+    version: z.string().regex(/^(0|[1-9]\d*)$/).transform(Number).pipe(version),
   }),
 });
+export const removeImage = z.object({ params, body: z.strictObject({ version }) });

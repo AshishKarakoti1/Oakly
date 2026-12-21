@@ -1,3 +1,4 @@
+import PageMeta from "../components/common/PageMeta";
 import CatalogueEmpty from "../components/catalogue/CatalogueEmpty";
 import SearchForm from "../components/catalogue/SearchForm";
 import { useParams, useSearchParams } from "react-router-dom";
@@ -126,6 +127,11 @@ const Catalogue = ({ searchPage = false }) => {
 
   return (
     <Container>
+      <PageMeta
+        title={title}
+        description={description || "Explore " + title.toLowerCase() + " from Oakly in India."}
+        noIndex={searchPage || Boolean(query)}
+      />
       {/* Catalogue Introduction */}
 
       <CatalogueHeader

@@ -1,106 +1,85 @@
-import { useEffect, useRef, useState } from "react";
-import { uploadPhotos, removePhoto } from "../services/api/adminProducts";
-
-const action = "min-h-11 underline underline-offset-4 disabled:opacity-50";
-const button = "min-h-12 bg-ink px-5 text-ivory disabled:opacity-50";
+import { useEffect, useState } from "react";
+import { uploadPhoto, removePhoto } from "../services/api/adminProducts";
 
 export default function ProductPhotos({ product, onSaved, setBusy, setPreviewing }) {
-  const [pending, setPending] = useState([]);
+  const [pending, setPending] = useState(null);
   const [message, setMessage] = useState("");
-  const [target, setTarget] = useState(null);
   const [blocked, setBlocked] = useState(false);
-  const dialog = useRef(null);
-  const empty = product.gallery.filter(view => !view.src && !view.publicId);
+  const url = pending?.url || product.image?.url;
+  const action = "min-h-11 border border-ink px-4 disabled:opacity-50";
 
-  // Release temporary browser previews when the selection changes.
   useEffect(() => () => {
-    pending.forEach(photo => URL.revokeObjectURL(photo.url));
+    if (pending) URL.revokeObjectURL(pending.url);
   }, [pending]);
 
-  function select(event) {
-    const files = Array.from(event.target.files);
+  function clear() {
+    setPending(null);
+    setPreviewing(false);
+  }
+
+  function choose(event) {
+    const file = event.target.files[0];
     event.target.value = "";
-    if (!files.length) return;
-    if (files.length > empty.length) {
-      return setMessage("Choose at most " + empty.length + " photos.");
-    }
-    if (files.some(file => !["image/jpeg", "image/png", "image/webp"].includes(file.type)
-      || !file.size || file.size > 5 * 1024 * 1024)) {
-      return setMessage("Choose JPEG, PNG or WebP files up to 5 MB each.");
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+        !file.size || file.size > 5 * 1024 * 1024) {
+      setMessage("Choose a JPEG, PNG or WebP up to 5 MB.");
+      return;
     }
     setMessage("");
     setPreviewing(true);
-    setPending(files.map(file => ({ file, url: URL.createObjectURL(file) })));
+    setPending({ file, url: URL.createObjectURL(file) });
   }
 
-  async function save(view) {
+  async function save(remove) {
+    if (remove && !window.confirm("Remove the photo from this product? The cloud file will be retained.")) return;
     setBusy(true);
-    setMessage(view ? "Removing photo..." : "Uploading photos...");
+    setMessage("Saving photo changes...");
     try {
-      const updated = view
-        ? await removePhoto(product.id, view.id, product.version)
-        : await uploadPhotos(product.id, pending.map(photo => photo.file));
-      if (updated.id !== product.id || updated.version !== product.version + 1) {
-        setBlocked(true);
-        setPending([]);
-        setPreviewing(false);
-        setMessage("Product changed. Check the gallery after reloading. Copy any unsaved edits first.");
-        return;
+      const saved = remove
+        ? await removePhoto(product.id, product.version)
+        : await uploadPhoto(product.id, pending.file, product.version);
+      if (saved.id !== product.id || saved.version !== product.version + 1) {
+        throw new Error("Unexpected version");
       }
-      onSaved(updated);
-      setPending([]); setPreviewing(false);
-      setMessage(updated.cleanupPending ? "Removed from Oakly. Cloudinary cleanup is pending."
-        : view ? "Photo removed." : "Photos uploaded.");
+      onSaved(saved);
+      clear();
+      setMessage(remove ? "Photo removed from product." : "Photo saved.");
     } catch (error) {
       if (!error.status || error.status >= 500 || error.status === 409) {
+        clear();
         setBlocked(true);
-        setPending([]);
-        setPreviewing(false);
-        setMessage("Could not confirm the change. Copy any edits and reload before retrying.");
-      } else setMessage(error.message);
+        setMessage("Copy unsaved edits and reload to verify the current photo.");
+      } else setMessage(error.details?.[0]?.message || error.message);
     } finally {
       setBusy(false);
     }
   }
 
-  return <div className="text-sm">
-    <p>Photos save separately. Uploads fill empty views from left to right.</p>
-    <div className="my-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-      {product.gallery.map(view => {
-        const preview = pending[empty.indexOf(view)];
-        const src = preview?.url || view.src;
-        return <figure key={view.id}>
-          <div className="grid aspect-[4/5] place-items-center overflow-hidden border border-warm-grey">
-            {src ? <img className="size-full object-contain" src={src}
-              alt={product.name + " - " + view.label} /> : <span className="text-graphite">Empty</span>}
+  return (
+    <fieldset disabled={blocked} className="grid min-w-0 gap-5 text-sm sm:grid-cols-[10rem_1fr]">
+      {url ? <img src={url} alt={pending ? "New photo preview" : product.name}
+        className="aspect-4/5 w-full max-w-48 object-cover" />
+        : <p className="grid aspect-4/5 max-w-48 place-items-center bg-limestone">No photo</p>}
+      <div className="min-w-0 space-y-4">
+        <p>One photo for all variants. Save it separately from product details.</p>
+        <label className="block">Choose a photo (JPEG, PNG or WebP up to 5 MB)
+          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={choose}
+            className="mt-2 block w-full file:mr-3 file:border file:px-3 file:py-2" />
+        </label>
+        {pending ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-full break-all">Selected: {pending.file.name}</span>
+            <button type="button" className={action} onClick={() => save(false)}>
+              {product.image ? "Replace photo" : "Upload photo"}
+            </button>
+            <button type="button" className={action} onClick={() => { clear(); setMessage(""); }}>Cancel</button>
           </div>
-          <figcaption className="mt-2">{view.label}{preview && " (preview)"}</figcaption>
-          {view.publicId && <button type="button" className={action}
-            disabled={blocked || pending.length > 0} aria-label={"Remove " + view.label + " photo"}
-            onClick={() => { setTarget(view); dialog.current.showModal(); }}>Remove</button>}
-        </figure>;
-      })}
-    </div>
-    {!blocked && empty.length > 0 && <div className="flex flex-wrap items-center gap-4">
-      {pending.length ? <>
-        <button type="button" className={button} onClick={() => save(null)}>Upload ({pending.length})</button>
-        <button type="button" className={action} onClick={() => { setPending([]); setPreviewing(false); setMessage(""); }}>Clear selection</button>
-      </> : <label className="min-w-0">JPEG, PNG or WebP, up to 5 MB each
-        <input type="file" multiple accept="image/jpeg,image/png,image/webp" aria-label="Choose product photos"
-          className="mt-2 block w-full file:mr-3 file:min-h-12 file:bg-ink file:px-5 file:text-ivory" onChange={select}/>
-      </label>}
-    </div>}
-    <p role="status" className="mt-3">{message}</p>
-    <dialog ref={dialog} aria-labelledby="remove-photo-title"
-      className="m-auto w-[min(26rem,90vw)] bg-ivory p-6 text-ink backdrop:bg-black/40">
-      <h3 id="remove-photo-title" className="type-h3">Remove {target?.label} photo?</h3>
-      <p className="my-4">This permanently removes the photo from {product.name}.</p>
-      <div className="flex justify-between gap-3">
-        <button type="button" className={action} onClick={() => dialog.current.close()}>Cancel</button>
-        <button type="button" className={button} onClick={() => { dialog.current.close(); save(target); }}>Remove photo</button>
+        ) : product.image && (
+          <button type="button" className={action} onClick={() => save(true)}>Remove photo</button>
+        )}
+        <p role="status">{message}</p>
       </div>
-    </dialog>
-  </div>;
+    </fieldset>
+  );
 }
-
-

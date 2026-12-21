@@ -10,8 +10,7 @@ const ShopByRoom = () => {
     <Section aria-labelledby="rooms-title">
       <SectionHeader
         id="rooms-title"
-        title="Shop by Room"
-        link="/collections"
+        title="Room Inspiration"
       />
 
       <Grid className="gap-y-8 md:gap-y-10 lg:gap-y-12">

@@ -6,8 +6,8 @@ const upload = multer({
 
   limits: {
     fileSize: 5 * 1024 * 1024,
-    files: 5,
-    fields: 0,
+    files: 1,
+    fields: 1, fieldSize: 2048,
   },
 
   fileFilter(req, file, done) {
@@ -19,7 +19,7 @@ const upload = multer({
 
     done(null, true);
   },
-}).array("images", 5);
+}).single("image");
 
 export function uploadProductImages(req, res, next) {
   upload(req, res, (error) => {
@@ -35,12 +35,12 @@ export function uploadProductImages(req, res, next) {
       );
     }
 
-    if (error || !req.files?.length) {
+    if (error || !req.file) {
       return next(
         new AppError(
           400,
           "INVALID_UPLOAD",
-          "Send 1 to 5 files under images."
+          "Choose one photo under image."
         )
       );
     }

@@ -41,17 +41,10 @@ export function getFinishOptions(product, initialId = product.initialVariantId) 
 }
 
 export function getConfiguration(product, variant) {
-  const gallery = product.gallery.map((view) => {
-    const override = variant.gallery?.find((item) => item.id === view.id);
-    const fallback = view.id === "front" ? variant.image : null;
-    return { ...view, src: override?.src ?? fallback ?? view.src };
-  });
-
-  const photos = gallery.filter(view => view.src);
   return {
     variant,
     price: getVariantPrice(product, variant),
     dimensions: variant.dimensions ?? product.dimensions,
-    gallery: photos.length ? photos : gallery,
+    image: product.image,
   };
 }
