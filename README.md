@@ -1,5 +1,7 @@
 # Oakly
 
+[**Live Demo ↗**](https://oakly-blue.vercel.app)
+
 Oakly is a furniture and home decor storefront for India, built with React, Express and MongoDB. Customers can compare finishes, save products and place orders in INR. Administrators manage the catalogue, stock and fulfilment in a separate dashboard.
 
 **Portfolio demo.** Checkout supports cash on delivery and simulated online payments. No real payments are processed.
