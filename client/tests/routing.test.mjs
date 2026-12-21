@@ -1,18 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import config from "../vercel.json" with { type: "json" };
 
-test("API forwarding precedes the browser route fallback", async () => {
-  process.env.OAKLY_API_ORIGIN = "https://api.example.org";
-  const { config } = await import("../vercel.mjs?valid");
-  assert.deepEqual(config.rewrites, [
-    { source: "/api/:path*", destination: "https://api.example.org/api/:path*" },
-    { source: "/(.*)", destination: "/index.html" },
-  ]);
+test("API requests go to Oakly on Render first", () => {
+  assert.deepEqual(config.rewrites[0], {
+    source: "/api/:path*",
+    destination: "https://oakly-api.onrender.com/api/:path*",
+  });
 });
 
-test("invalid backend origins stop configuration", async () => {
-  for (const [i, value] of ["", "http://api.example.org", "https://api.example.org/api/v1"].entries()) {
-    process.env.OAKLY_API_ORIGIN = value;
-    await assert.rejects(import("../vercel.mjs?invalid=" + i), /OAKLY_API_ORIGIN/);
-  }
+test("React Router fallback comes last", () => {
+  assert.deepEqual(config.rewrites.at(-1), {
+    source: "/(.*)",
+    destination: "/index.html",
+  });
 });

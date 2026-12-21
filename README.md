@@ -123,7 +123,7 @@ The [client tests](client/tests) cover shopping state, account flows, checkout a
 
 ## Hosting
 
-The [Vercel configuration](client/vercel.mjs) expects `client/` as the project root. Set OAKLY_API_ORIGIN to the backend HTTPS origin without a path or trailing slash. The production client calls `/api/v1` on the storefront origin. Vercel forwards API requests before applying the React Router fallback.
+The [Vercel configuration](client/vercel.json) expects `client/` as the project root. The production client calls `/api/v1` on the storefront origin. Vercel forwards API requests to `https://oakly-api.onrender.com` before applying the React Router fallback. No frontend environment variables are required for production.
 
 On Render, use `server/` as the root, `npm ci` to install and `npm start` to run the API. Set NODE_ENV to production, CLIENT_ORIGIN to the exact HTTPS storefront origin and supply the server secrets, including all three Cloudinary settings. Verify proxy handling, cookie persistence and photo uploads on the actual hosts before sharing a demo.
 
